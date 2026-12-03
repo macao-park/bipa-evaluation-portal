@@ -603,13 +603,10 @@
   [hidden] { display:none!important; }
   @media(max-width:640px) { .sidebar { flex-basis:auto; } .wrap{padding:28px 16px 50px;} #calibPanel{right:8px!important;bottom:8px!important;max-height:50vh;} }
 
-
-.prep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.prep-grid label{font-size:14px;display:flex;flex-direction:column;gap:8px}.prep-grid input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit}.full{grid-column:1/-1}.seat.busy{opacity:.65;background:var(--line);cursor:not-allowed}.seat-status{display:block;font-size:13px;margin-top:8px}.seat-management-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.seat-management-row button{width:auto;font-size:14px}dialog{border:0;border-radius:18px;padding:26px;max-width:420px;width:calc(100% - 32px);color:var(--ink);background:var(--surface)}dialog::backdrop{background:#0006}.dialog-actions{display:flex;gap:12px;justify-content:flex-end}.dialog-actions button{width:auto;padding:10px 24px;border-radius:8px;cursor:pointer}#forceLogoutError{color:var(--danger)}#connectionBanner{position:fixed;inset:0 0 auto;background:#fff3cd;color:#543f00;padding:12px;text-align:center;z-index:200}.server-offline .wrap,.server-offline #calibPanel{pointer-events:none;opacity:.6}@media(max-width:640px){.prep-grid{grid-template-columns:1fr}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-<div id="connectionBanner" role="status" hidden>서버에 연결하지 못했습니다. 재연결 중입니다.</div>
 <div class="wrap">
 
   <header class="top">
@@ -624,7 +621,7 @@
     <div class="seats" id="seatGrid"></div>
     <div class="admin-row">
       <p class="panel-label">진행 관리</p>
-      <div class="admin-seat" tabindex="0" role="button" data-user="8">
+      <div class="admin-seat" tabindex="0" role="button" data-user="admin8">
         <span class="num">A</span>
         <span>
           <span class="label">관리자</span>
@@ -690,10 +687,8 @@
           <button type="button" class="link-btn admin-link" id="calibToggleBtn" style="display:none; margin-bottom:12px; border:1px solid transparent; cursor:pointer;">🛠 좌표 조정 모드 켜기</button>
           <div class="company-tabs" id="companyTabs"></div>
           <div class="doc-wrap" id="evalDocWrap" style="max-width:820px;">
-<input class="ov" id="s_date" aria-label="서명 일자" readonly style="left:20%;top:17.4%;width:69.4%;height:2.8%;text-align:center;">
-<input class="ov" id="s_sign_date" aria-label="서명 일자" readonly style="left:39%;top:82.8%;width:32%;height:2.6%;text-align:center;">
             <input class="ov" id="s_business" aria-label="평가명" readonly style="left:20%;top:14%;width:69.4%;height:2.8%;text-align:center;">
-            <input class="ov" id="s_company" aria-label="기업명" type="text" readonly style="left:20%;top:20.8%;width:69.4%;height:2.8%;text-align:center;">
+            <input class="ov" id="s_company" aria-label="기업명" type="text" style="left:20%;top:20.8%;width:69.4%;height:2.8%;text-align:center;">
             <input class="ov" aria-label="평가 점수 1" autocomplete="off" id="s_1"  type="number" style="left:84.5%; top:27.8%; width:5.1%; height:2.2%; text-align:center;">
             <input class="ov" aria-label="평가 점수 2" autocomplete="off" id="s_2"  type="number" style="left:84.5%; top:30.4%; width:5.1%; height:2.1%; text-align:center;">
             <input class="ov" aria-label="평가 점수 3" autocomplete="off" id="s_3"  type="number" style="left:84.5%; top:33%; width:5.1%; height:2.1%; text-align:center;">
@@ -756,8 +751,6 @@
         <div class="panel" id="panel-commit">
           <p class="doc-heading">평가위원 위촉 승낙서</p>
           <div class="doc-wrap" id="commitDocWrap1" style="max-width:820px;">
-<input class="ov" id="c_date" aria-label="서명 일자" readonly style="left:40%;top:42.4%;width:25%;height:3%;text-align:center;">
-<input class="ov" id="c_privacy_date" aria-label="서명 일자" readonly style="left:71.4%;top:82.7%;width:17%;height:1.7%;text-align:center;">
             <input class="ov" aria-label="평가명" autocomplete="off" id="c_eval_name" type="text" readonly style="left:25%; top:13.7%; width:64.6%; height:4.2%; text-align:left; background:rgba(230,230,220,0.5);">
             <input class="ov" aria-label="성명" autocomplete="off" id="c_name"    type="text" style="left:25%; top:18.3%; width:26.2%; height:5.3%; text-align:center;">
             <input class="ov" aria-label="소속" autocomplete="off" id="c_org"     type="text" style="left:66%; top:18.3%; width:23.6%; height:2.5%; text-align:center;">
@@ -776,7 +769,6 @@
 
           <p class="doc-heading" style="margin-top:36px;">보 안 각 서</p>
           <div class="doc-wrap" id="commitDocWrap2" style="max-width:820px;">
-<input class="ov" id="b_date" aria-label="서명 일자" readonly style="left:40%;top:81.2%;width:26%;height:3%;text-align:center;">
             <input class="ov" aria-label="보안각서 건명" autocomplete="off" id="b_title" type="text" readonly style="left:23.4%; top:19.2%; width:68.5%; height:3%; text-align:left; background:rgba(230,230,220,0.5);">
             <input class="ov" aria-label="보안각서 일시" autocomplete="off" id="b_datetime" type="text" readonly style="left:23.4%; top:22.3%; width:68.5%; height:2.6%; text-align:left; background:rgba(230,230,220,0.5);">
             <input class="ov" aria-label="서명 3" autocomplete="off" id="c_sign3" type="text" readonly style="left:68.5%; top:86.1%; width:14.5%; height:2.8%; text-align:center;">
@@ -789,16 +781,6 @@
         </div>
 
         <div class="panel" id="panel-admin">
-<div class="cat"><h3>평가준비</h3><p class="desc">저장하면 모든 평가위원의 서류에 반영됩니다.</p>
-<form id="preparationForm" class="prep-grid">
-<label class="full">평가명<input id="prepName" required maxlength="200"></label>
-<label>평가일자<input id="prepDate" type="date" required></label>
-<label>시작 시간<input id="prepStart" type="time" required></label>
-<label>종료 시간<input id="prepEnd" type="time" required></label>
-<label>기업1<input id="prepCompany0" required maxlength="100"></label><label>기업2<input id="prepCompany1" required maxlength="100"></label><label>기업3<input id="prepCompany2" required maxlength="100"></label><label>기업4<input id="prepCompany3" required maxlength="100"></label><label>기업5<input id="prepCompany4" required maxlength="100"></label><label>기업6<input id="prepCompany5" required maxlength="100"></label><label>기업7<input id="prepCompany6" required maxlength="100"></label>
-<p class="full" id="prepStatus" role="status"></p><button class="btn full" type="submit">설정 저장 및 서류 동기화</button></form></div>
-<div class="cat"><h3>평가위원 접속 관리</h3><p class="desc">로그인 상태는 5초마다 갱신됩니다. 연결이 끊긴 자리는 3분 후 자동 해제됩니다.</p><div id="seatManagement"></div></div>
-
           <div class="cat">
             <h3>관리자 전용<span class="badge">ADMIN</span></h3>
             <p class="desc">평가위원에게는 보이지 않는 관리용 링크입니다.</p>
@@ -823,7 +805,6 @@
 
 </div>
 
-<dialog id="forceLogoutDialog" aria-labelledby="forceLogoutTitle"><h3 id="forceLogoutTitle">강제 로그아웃</h3><p id="forceLogoutMessage"></p><p id="forceLogoutError" role="alert"></p><div class="dialog-actions"><button id="forceLogoutCancel" type="button">취소</button><button id="forceLogoutConfirm" type="button" class="btn">확인</button></div></dialog>
 <!-- Validation popup -->
 <div class="modal-overlay" id="validationModal">
   <div class="modal-box">
@@ -834,14 +815,12 @@
   </div>
 </div>
 
-<script src="./config.js"></script>
-<script src="./connection.js"></script>
 <script>
   const USERS = {};
   for (let i = 1; i <= 7; i++) {
-    USERS[String(i)] = { role: 'evaluator', name: '평가위원 ' + i, seat: i };
+    USERS['admin' + i] = { pw: 'admin' + i, role: 'evaluator', name: '평가위원 ' + i, seat: i };
   }
-  USERS['8'] = { role: 'admin', name: '관리자' };
+  USERS['admin8'] = { pw: 'admin8', role: 'admin', name: '관리자' };
 
   const seatGrid = document.getElementById('seatGrid');
   for (let i = 1; i <= 7; i++) {
@@ -849,7 +828,7 @@
     seat.className = 'seat';
     seat.tabIndex = 0;
     seat.setAttribute('role', 'button');
-    seat.dataset.user = String(i);
+    seat.dataset.user = 'admin' + i;
     seat.innerHTML = '<div class="num">' + i + '</div><div class="label">평가위원 ' + i + '</div>';
     seatGrid.appendChild(seat);
   }
@@ -867,7 +846,6 @@
   let pendingUserId = null;
 
   function openLogin(userId) {
-    if (seatState.find(s => s.id === userId)?.busy && userId !== currentUserId) { showModal('로그인중', '다른 평가위원이 사용 중인 자리입니다.'); return; }
     pendingUserId = userId;
     const u = USERS[userId];
     document.getElementById('loginTitle').textContent = u.role === 'admin' ? '관리자' : u.name;
@@ -886,20 +864,20 @@
   });
 
   document.getElementById('backFromLogin').addEventListener('click', () => showScreen('select'));
-  document.getElementById('backFromContent').addEventListener('click', logout);
+  document.getElementById('backFromContent').addEventListener('click', () => { resetSession(); showScreen('select'); });
 
-  document.getElementById('loginForm').addEventListener('submit', async function (e) {
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
     const id = document.getElementById('idInput').value.trim();
-    const password = document.getElementById('pwInput').value;
-    if (id !== pendingUserId) { document.getElementById('loginError').textContent = '선택한 자리의 숫자 아이디를 입력해주세요.'; return; }
-    const button = this.querySelector('[type="submit"]'); button.disabled = true; stateEpoch++; authBusy = true;
-    try { const state = await api('/api/login', {id, password}); applyState(state); }
-    catch(error) { document.getElementById('loginError').textContent = error.message; }
-    finally { button.disabled = false; document.getElementById('pwInput').value = ''; stateEpoch++; authBusy = false; }
-  });
-  function enterSession(user) {
-    const expected = USERS[user.id]; pendingUserId = user.id;
+    const pw = document.getElementById('pwInput').value;
+    const expected = USERS[pendingUserId];
+    if (!expected) return;
+
+    if (id !== pendingUserId || pw !== expected.pw) {
+      document.getElementById('loginError').textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
+      return;
+    }
+
     resetSession();
     activeRole = expected.role;
     document.getElementById('welcomeName').textContent = expected.name;
@@ -924,7 +902,7 @@
 
     switchPanel('panel-pres');
     showScreen('content');
-  }
+  });
 
   function applyEvalProfile() {
     const profile = window.__evalProfile || {};
@@ -1026,10 +1004,9 @@
   if (commitImg2.complete) mountCommitImages();
 
   // 사업명 / 보안각서 일시 (자동 입력, 평가위원이 직접 입력하지 않음)
-  let BUSINESS_NAME = '2026 성장형 AI·신기술 글로벌 영상 콘텐츠 제작지원 중간평가';
-  let SECURITY_DATETIME_FIXED = '2026. 9. 17.(목) 13:00 ~ 17:45';
+  const BUSINESS_NAME = '2026 성장형 AI·신기술 글로벌 영상 콘텐츠 제작지원 중간평가';
+  const SECURITY_DATETIME_FIXED = '2026. 9. 17.(목) 13:00 ~ 17:45';
 
-  let evaluationSettings = { name: BUSINESS_NAME, date:'2026-09-17', start:'13:00', end:'17:45', companies:Array.from({length:7},(_,i)=>'기업'+(i+1)) };
   function fillAutoCommitFields() {
     const evalNameEl = document.getElementById('c_eval_name');
     if (evalNameEl) evalNameEl.value = BUSINESS_NAME;
@@ -1041,7 +1018,6 @@
     if (titleEl) titleEl.value = BUSINESS_NAME;
     const dtEl = document.getElementById('b_datetime');
     if (dtEl) dtEl.value = SECURITY_DATETIME_FIXED;
-    syncVariableFields();
   }
   fillAutoCommitFields();
 
@@ -1115,8 +1091,6 @@
   function renderPageToDataURL(imgEl) { return renderDocument(imgEl).toDataURL('image/jpeg', .92); }
   async function preparePDF() {
     if (!window.jspdf) throw new Error('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.');
-    const state = await api('/api/state'); applyState(state);
-    if (!currentUserId) throw new Error('로그인이 만료되었습니다. 다시 로그인해주세요.');
     await Promise.all([...document.querySelectorAll('.doc-wrap .ov')].map(el => document.fonts.load('16px ' + ffam(el))));
     await document.fonts.ready;
     await Promise.all([evalSheetImg, commitImg1, commitImg2].map(img => img.decode()));
@@ -1209,7 +1183,7 @@
 
   function loadCompany(i) {
     const d = companyData[i] || {};
-    document.getElementById('s_company').value = evaluationSettings.companies[i];
+    document.getElementById('s_company').value = d.s_company || '기업' + (i + 1);
     document.getElementById('s_business').value = BUSINESS_NAME;
     EVAL_SCORE_IDS.forEach(id => { document.getElementById(id).value = d[id] !== undefined ? d[id] : ''; });
     document.getElementById('s_opinion').value = d.s_opinion || '';
@@ -1651,7 +1625,7 @@
   let activeRole = null;
   function resetSession() {
     if (calibOn) document.getElementById('calibToggleBtn').click();
-    activeRole = null; currentUserId = null;
+    activeRole = null;
     companyData.forEach((_, i) => companyData[i] = {}); currentCompany = 0;
     document.querySelectorAll('.doc-wrap .ov').forEach(el => el.value = '');
     window.__evalProfile = null; window.__currentProfileKey = null;
@@ -1734,99 +1708,6 @@
     const el = document.getElementById(f.id); el.min = 0; el.max = f.max; el.step = 'any'; el.inputMode = 'decimal';
   });
   document.querySelectorAll('#calibPanel label').forEach(label => { if (label.nextElementSibling) label.htmlFor = label.nextElementSibling.id; });
-
-  let currentUserId = null, seatState = [], settingsRevision = 0, prepDirty = false, forceTarget = null, polling = false, stateEpoch = 0, authBusy = false;
-  async function api(path, body) { return window.bipaRequest(path, body); }
-  function dateText(withDay=true) {
-    const [y,m,d] = evaluationSettings.date.split('-').map(Number);
-    const weekday='일월화수목금토'[new Date(y,m-1,d).getDay()];
-    return `${y}. ${m}. ${d}.`+(withDay?`(${weekday})`:'');
-  }
-  function syncVariableFields() {
-    const text=dateText(false), [year,month,day]=evaluationSettings.date.split('-').map(Number);
-    ['s_sign_date','c_date','b_date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=text;});
-    const date=document.getElementById('s_date');if(date)date.value=dateText();
-    const privacy=document.getElementById('c_privacy_date');if(privacy)privacy.value=`${year}년 ${month}월 ${day}일`;
-    const business=document.getElementById('s_business');if(business)business.value=BUSINESS_NAME;
-    document.querySelector('header .kicker').textContent=BUSINESS_NAME;
-    document.title='평가 자료실 — '+BUSINESS_NAME;
-  }
-  function fillPreparationForm() {
-    document.getElementById('prepName').value=evaluationSettings.name;
-    document.getElementById('prepDate').value=evaluationSettings.date;
-    document.getElementById('prepStart').value=evaluationSettings.start;
-    document.getElementById('prepEnd').value=evaluationSettings.end;
-    evaluationSettings.companies.forEach((name,i)=>document.getElementById('prepCompany'+i).value=name);
-  }
-  function applySettings(settings,revision) {
-    if (revision<=settingsRevision) return;
-    evaluationSettings=settings;settingsRevision=revision;BUSINESS_NAME=settings.name;
-    SECURITY_DATETIME_FIXED=dateText()+' '+settings.start+' ~ '+settings.end;
-    fillAutoCommitFields();
-    companyData.forEach((d,i)=>d.s_company=settings.companies[i]);
-    document.getElementById('s_company').value=settings.companies[currentCompany];
-    document.querySelectorAll('.doc-wrap').forEach(fitScreenFields);
-    if(!prepDirty)fillPreparationForm();
-    else document.getElementById('prepStatus').textContent='서버 설정이 변경되었습니다. 저장 전 입력 내용을 확인해주세요.';
-  }
-  function renderSeats() {
-    document.querySelectorAll('.seat').forEach(el=>{
-      const busy=!!seatState.find(s=>s.id===el.dataset.user)?.busy;
-      el.classList.toggle('busy',busy);el.setAttribute('aria-disabled',String(busy));
-      let status=el.querySelector('.seat-status');if(!status){status=document.createElement('span');status.className='seat-status';el.append(status);}
-      status.textContent=busy?'로그인중':'접속 가능';
-    });
-    const wrap=document.getElementById('seatManagement');wrap.replaceChildren();
-    if(activeRole!=='admin')return;
-    seatState.forEach(seat=>{
-      const row=document.createElement('div');row.className='seat-management-row';
-      const text=document.createElement('span');text.textContent=`평가위원 ${seat.id} · ${seat.busy?'로그인중':'접속 가능'}`;row.append(text);
-      const button=document.createElement('button');button.type='button';button.className='link-btn';button.textContent='강제 로그아웃';button.disabled=!seat.busy;
-      button.addEventListener('click',()=>{
-        forceTarget={id:seat.id,sessionId:seat.sessionId};document.getElementById('forceLogoutMessage').textContent=`평가위원 ${seat.id}을(를) 강제 로그아웃하시겠습니까? 작성 중인 내용은 저장되지 않습니다.`;
-        document.getElementById('forceLogoutError').textContent='';document.getElementById('forceLogoutDialog').showModal();document.getElementById('forceLogoutCancel').focus();
-      });row.append(button);wrap.append(row);
-    });
-  }
-  function applyState(state) {
-    document.body.classList.remove('server-offline');document.getElementById('connectionBanner').hidden=true;
-    applySettings(state.settings,state.revision);seatState=state.seats;
-    if(currentUserId && (!state.user || state.user.id!==currentUserId)) {
-      resetSession();document.getElementById('forceLogoutDialog').close();showScreen('select');showModal('로그아웃되었습니다','관리자에 의해 로그아웃되었거나 접속이 만료되었습니다.');
-    }
-    if(state.user && currentUserId!==state.user.id){enterSession(state.user);currentUserId=state.user.id;}
-    renderSeats();
-  }
-  async function pollState() {
-    if(polling || authBusy)return;polling=true;const epoch=stateEpoch;
-    try {const state=await api('/api/state');if(epoch===stateEpoch && !authBusy)applyState(state);}
-    catch(error){document.getElementById('connectionBanner').textContent=error.message;document.getElementById('connectionBanner').hidden=false;document.body.classList.add('server-offline');document.getElementById('forceLogoutDialog').close();}
-    finally{polling=false;}
-  }
-  async function logout() {
-    stateEpoch++;authBusy=true;
-    try {await api('/api/logout',{});resetSession();showScreen('select');await pollState();}
-    catch(error){showModal('로그아웃 실패',error.message);}
-    finally{authBusy=false;stateEpoch++;await pollState();}
-  }
-  document.getElementById('forceLogoutCancel').addEventListener('click',()=>document.getElementById('forceLogoutDialog').close());
-  document.getElementById('forceLogoutConfirm').addEventListener('click',async()=>{
-    const button=document.getElementById('forceLogoutConfirm');button.disabled=true;
-    try {const state=await api('/api/admin/logout',forceTarget);document.getElementById('forceLogoutDialog').close();applyState(state);}
-    catch(error){document.getElementById('forceLogoutError').textContent=error.message;await pollState();}
-    finally{button.disabled=false;}
-  });
-  document.getElementById('preparationForm').addEventListener('input',()=>prepDirty=true);
-  document.getElementById('preparationForm').addEventListener('submit',async event=>{
-    event.preventDefault();const button=event.target.querySelector('button');button.disabled=true;
-    const settings={name:document.getElementById('prepName').value.trim(),date:document.getElementById('prepDate').value,start:document.getElementById('prepStart').value,end:document.getElementById('prepEnd').value,companies:Array.from({length:7},(_,i)=>document.getElementById('prepCompany'+i).value.trim())};
-    try{const state=await api('/api/admin/settings',{settings,revision:settingsRevision});prepDirty=false;applyState(state);fillPreparationForm();document.getElementById('prepStatus').textContent='저장되었습니다. 모든 PC의 서류에 5초 이내 반영됩니다.';}
-    catch(error){document.getElementById('prepStatus').textContent=error.message;if(error.status===409){prepDirty=false;await pollState();fillPreparationForm();}}
-    finally{button.disabled=false;}
-  });
-  fillPreparationForm();pollState();setInterval(pollState,5000);
-  window.addEventListener('online',pollState);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollState();});
 
 </script>
 </body>
