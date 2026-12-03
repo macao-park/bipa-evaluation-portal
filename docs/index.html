@@ -621,7 +621,7 @@
     <div class="seats" id="seatGrid"></div>
     <div class="admin-row">
       <p class="panel-label">진행 관리</p>
-      <div class="admin-seat" tabindex="0" role="button" data-user="admin8">
+      <div class="admin-seat" tabindex="0" role="button" data-user="8">
         <span class="num">A</span>
         <span>
           <span class="label">관리자</span>
@@ -818,9 +818,9 @@
 <script>
   const USERS = {};
   for (let i = 1; i <= 7; i++) {
-    USERS['admin' + i] = { pw: 'admin' + i, role: 'evaluator', name: '평가위원 ' + i, seat: i };
+    USERS[String(i)] = { pw: String(i), role: 'evaluator', name: '평가위원 ' + i, seat: i };
   }
-  USERS['admin8'] = { pw: 'admin8', role: 'admin', name: '관리자' };
+  USERS['8'] = { pw: '8', role: 'admin', name: '관리자' };
 
   const seatGrid = document.getElementById('seatGrid');
   for (let i = 1; i <= 7; i++) {
@@ -828,7 +828,7 @@
     seat.className = 'seat';
     seat.tabIndex = 0;
     seat.setAttribute('role', 'button');
-    seat.dataset.user = 'admin' + i;
+    seat.dataset.user = String(i);
     seat.innerHTML = '<div class="num">' + i + '</div><div class="label">평가위원 ' + i + '</div>';
     seatGrid.appendChild(seat);
   }
