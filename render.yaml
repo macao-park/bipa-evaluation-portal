@@ -1,0 +1,19 @@
+# This configuration requires Render's paid persistent disk.
+# Review and approve the cost in Render before creating the service.
+services:
+  - type: web
+    name: bipa-evaluation-portal
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: BIPA_PASSWORDS_JSON
+        sync: false
+      - key: BIPA_COOKIE_SECURE
+        value: "1"
+      - key: BIPA_DB
+        value: /app/data/portal.sqlite3
+    disk:
+      name: bipa-data
+      mountPath: /app/data
+      sizeGB: 1
