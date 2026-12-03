@@ -2,7 +2,9 @@
 
 웹페이지는 `docs/index.html`이며 GitHub Pages에서 제공합니다. Render·유료 서버·설치는 필요하지 않습니다.
 
-**현재 상태:** 공유 저장소 미연결. HTML만으로 다른 PC의 자리 선택을 알 수 없으므로, 연결 전에는 로그인과 자리 선택이 차단됩니다. 브라우저 localStorage만으로 중복 로그인을 차단한다고 표시하지 않습니다.
+**현재 상태:** GitHub Pages 게시 및 Supabase 공유 저장소 연결 완료. 실제 운영 로그인은 프로젝트 소유자가 계정 1~8의 비밀번호를 설정한 후 사용할 수 있습니다. 브라우저 localStorage만으로 중복 로그인을 차단하지 않습니다.
+
+웹페이지: https://macao-park.github.io/bipa-evaluation-portal/
 
 ## 한 번만 필요한 무료 연결 설정
 
