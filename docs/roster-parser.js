@@ -36,7 +36,7 @@
       const top=anchor.y-anchor.h*.6,bottom=index+1<anchors.length?anchors[index+1].y-anchors[index+1].h*.6:anchor.y+gap*.8;
       const row=parts.filter(p=>p.y>=top && p.y<bottom);
       const cell=n=>join(row.filter(p=>{if(n===5||n===6){return p.x>=(starts[n]??edges[n-1]) && p.x<(starts[n+1]??edges[n]);}const x=p.x+p.w/2;return x>=edges[n-1] && x<edges[n];}));
-      const result={sourceRow:anchor.text,page:pageNumber,name:cell(2).replace(/\s/g,''),org:cell(5),title:cell(6),attendance:cell(10),priority:cell(9),_cells:[[edges[1],edges[2]],[starts[5]??edges[4],starts[6]??edges[5]],[starts[6]??edges[5],starts[7]??edges[6]]].map(([left,right])=>[left,-anchor.y-anchor.h*.15,right,-anchor.y+anchor.h*.9])};
+      const result={sourceRow:anchor.text,page:pageNumber,name:cell(2).replace(/\s/g,''),org:cell(5),title:cell(6),phone:cell(7).replace(/\s/g,''),email:cell(8).replace(/\s/g,''),attendance:cell(10),priority:cell(9),_cells:[[edges[1],edges[2]],[starts[5]??edges[4],starts[6]??edges[5]],[starts[6]??edges[5],starts[7]??edges[6]]].map(([left,right])=>[left,-anchor.y-anchor.h*.15,right,-anchor.y+anchor.h*.9])};
       return result;
     }).filter(r=>r.name && r.name.length<=30);
   }

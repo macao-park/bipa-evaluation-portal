@@ -6,22 +6,19 @@
   window.addEventListener('bipa:logout',clear);
   function preview(rows){
     if(activeRole!=='admin')return;
-    entries=[];$('rosterRows').replaceChildren();let seat=0;
+    entries=[];$('rosterRows').replaceChildren();
     const completed=rows.filter(r=>r.confirmed===true);
     if(!completed.length){$('rosterPreview').hidden=true;status('노란색 셀로 표시된 평가위원을 찾지 못했습니다. 참석 문구만으로는 자동 입력하지 않습니다.');return;}
     for(const record of completed){
       const tr=document.createElement('tr');
       const origin=document.createElement('td');origin.textContent=`${record.page}쪽 / 연번 ${record.sourceRow}`;tr.append(origin);
       const fields={};
-      for(const key of ['name','org','title']){const td=document.createElement('td'),input=document.createElement('input');input.value=record[key];input.maxLength=100;input.setAttribute('aria-label',`${record.sourceRow}번 ${ {name:'성명',org:'소속',title:'직위'}[key] }`);td.append(input);tr.append(td);fields[key]=input;}
+      for(const key of ['name','org','title','phone','email']){const td=document.createElement('td'),input=document.createElement('input');input.value=record[key]||'';input.maxLength=100;input.setAttribute('aria-label',`${record.sourceRow}번 ${ {name:'성명',org:'소속',title:'직위',phone:'휴대번호',email:'이메일'}[key] }`);td.append(input);tr.append(td);fields[key]=input;}
       const attendance=document.createElement('td');attendance.textContent=(record.confirmed?'섭외 완료 (노란 셀)':'노란 표시 없음')+(record.attendance?' · '+record.attendance:'');tr.append(attendance);
-      const target=document.createElement('td'),select=document.createElement('select');select.setAttribute('aria-label',`${record.sourceRow}번 배정 자리`);
-      for(let i=0;i<=7;i++){const option=document.createElement('option');option.value=String(i);option.textContent=i?`${i}번 자리`:'적용 안 함';select.append(option);}
-      if(record.confirmed===true && seat<7)select.value=String(++seat);
-      target.append(select);tr.append(target);$('rosterRows').append(tr);entries.push({fields,select});
+      $('rosterRows').append(tr);entries.push({fields});
     }
     $('rosterPreview').hidden=false;
-    status(`${rows.length}명 추출 · 노란 셀 표시 ${rows.filter(r=>r.confirmed===true).length}명. 성명·소속·직위와 자리 배정을 확인한 후 적용해주세요. 노란 셀 인원만 표시했습니다. 참석 문구만 있는 인원은 제외합니다.`);
+    status(`${rows.length}명 추출 · 노란 셀 표시 ${rows.filter(r=>r.confirmed===true).length}명. 성명·소속·직위·휴대번호·이메일을 확인한 후 적용해주세요. 노란 셀 인원만 표시했습니다. 참석 문구만 있는 인원은 제외합니다.`);
   }
   // Exposed for the page's integration tests; this is not an authentication boundary.
   window.BipaRosterImport={preview};
@@ -70,12 +67,11 @@
   });
   $('rosterApply').addEventListener('click',()=>{
     if(activeRole!=='admin')return;
-    const chosen=entries.filter(e=>e.select.value!=='0'),targets=chosen.map(e=>e.select.value);
-    if(!chosen.length){status('적용할 평가위원의 자리를 선택해주세요.');return;}
-    if(new Set(targets).size!==targets.length){status('같은 자리에 두 명을 배정할 수 없습니다. 자리 선택을 확인해주세요.');return;}
+    const chosen=entries;
+    if(!chosen.length || chosen.length>7){status('평가위원 명단은 1~7명까지 적용할 수 있습니다.');return;}
     if(chosen.some(e=>!e.fields.name.value.trim()||!e.fields.org.value.trim()||!e.fields.title.value.trim())){status('적용할 평가위원의 성명·소속·직위를 확인해주세요. 빈 값은 직접 입력할 수 있습니다.');return;}
-    for(const e of chosen)for(const key of ['name','org','title']){const input=$(`prepReviewer${Number(e.select.value)-1}_${key}`);input.value=e.fields[key].value.trim();input.dispatchEvent(new Event('input',{bubbles:true}));}
-    status(`${chosen.length}명 정보를 평가준비에 입력했습니다. 미배정 자리는 기존 값을 유지합니다. 아래 ‘저장 및 동기화’를 누르면 Drive에 저장되어 다른 노트북과 서류에 반영됩니다.`);
+    for(let i=0;i<7;i++)for(const key of ['name','org','title','phone','email']){const input=$(`prepReviewer${i}_${key}`);input.value=chosen[i]?.fields[key].value.trim()||'';input.dataset.reviewerId='';input.dispatchEvent(new Event('input',{bubbles:true}));}
+    status(`${chosen.length}명으로 평가위원 명단을 교체했습니다. 자유착석 후 본인 이름을 선택합니다. 아래 ‘저장 및 동기화’를 눌러 Drive에 저장해주세요.`);
   });
   $('rosterCancel').addEventListener('click',clear);
 })();
