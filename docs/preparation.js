@@ -53,7 +53,7 @@
     const current=epoch;loading=true;
     try {
       const snapshot=await rpc('getPreparation',credentials.id,credentials.password);
-      if(current!==epoch)return;
+      if(current!==epoch || snapshot.revision<revision)return;
       if(dirty && revision && snapshot.revision!==revision && !force) { $('prepStatus').textContent='다른 관리자가 기초정보를 변경했습니다. 최신 정보 불러오기를 누르면 작성 중인 내용이 교체됩니다.';return; }
       if(force)dirty=false;
       apply(snapshot);$('prepConnection').textContent='Google Drive 연결됨 · 30초마다 최신 정보 확인';
@@ -75,6 +75,7 @@
   $('prepReload').addEventListener('click',()=>{if(dirty&&!confirm('작성 중인 내용을 최신 저장 정보로 바꾸시겠습니까?'))return;refresh(true).catch(()=>{});});
   $('preparationForm').addEventListener('submit',async e=>{
     e.preventDefault();if(activeRole!=='admin'||credentials?.id!=='8'||saving)return;
+    if(loading){$('prepStatus').textContent='최신 정보를 불러오는 중입니다. 잠시 후 저장해주세요.';return;}
     if(!revision){$('prepStatus').textContent='최신 정보를 먼저 불러와주세요.';return;}
     const next={};for(const k of ['name','date','start','end','venue'])next[k]=$('prep'+k[0].toUpperCase()+k.slice(1)).value.trim();
     if(next.start>=next.end){$('prepStatus').textContent='종료 시간을 시작 시간 이후로 입력해주세요.';return;}
