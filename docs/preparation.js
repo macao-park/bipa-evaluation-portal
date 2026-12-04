@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  let credentials=null, revision=0, dirty=false, loading=false, saving=false, epoch=0, selectedId='', identityLocked=false, connectionError='';
+  let credentials=null, revision=0, dirty=false, loading=false, saving=false, epoch=0, selectedName='', identityLocked=false, connectionError='';
   let settings={name:BUSINESS_NAME,date:'2026-09-17',start:'13:00',end:'17:45',venue:'',companies:Array.from({length:7},(_,i)=>'기업'+(i+1)),reviewers:Array(7).fill(null)};
   const connected=()=>Boolean(window.google?.script?.run);
   if(connected() && $('googlePortalLink')) $('googlePortalLink').hidden=true;
@@ -13,11 +13,15 @@
     $('prepReviewers').append(row);
     const label=document.createElement('label');label.textContent='기업 '+(i+1);const input=document.createElement('input');input.id='prepCompany'+i;input.maxLength=100;input.required=true;label.append(input);const group=document.createElement('div');group.className='prep-full prep-grid';group.append(label);for(const key of ['content','genre']){const field=$(`prepCompany${i}_${key}`);if(field)group.append(field.parentElement);}$('prepCompanies').append(group);
   }
-  const identityLabel=document.createElement('label');identityLabel.textContent='평가위원 본인 이름 선택 (자유착석) ';
-  const identity=document.createElement('select');identity.id='reviewerIdentity';identityLabel.append(identity);$('profileBanner').prepend(identityLabel);
-  const identityStatus=document.createElement('p');identityStatus.setAttribute('role','status');identityLabel.after(identityStatus);
-  function clearIdentity(){window.__evalProfile={org:'',name:''};applyEvalProfile();for(const id of ['c_title','c_phone','c_email','profileOrgInput','profileNameInput'])$(id).value='';}
-  identity.addEventListener('change',()=>{if(loading||identityLocked)return;selectedId=identity.value;clearIdentity();refresh().catch(()=>{});});
+  const identity=$('profileNameInput');identity.autocomplete='off';$('profileOrgInput').readOnly=true;
+  $('profileSaveBtn').textContent='본인 확인';
+  const identityStatus=document.createElement('p');identityStatus.id='reviewerLookupStatus';identityStatus.setAttribute('role','status');$('profileBanner').append(identityStatus);
+  function clearIdentity(){window.__evalProfile={org:'',name:''};applyEvalProfile();for(const id of ['c_title','c_phone','c_email','profileOrgInput'])$(id).value='';}
+  let identityTimer;
+  function lookup(){if(loading||identityLocked||credentials?.id==='8')return;selectedName=identity.value.trim();clearIdentity();if(selectedName)refresh().catch(()=>{});}
+  identity.addEventListener('input',()=>{clearTimeout(identityTimer);identityTimer=setTimeout(lookup,600);});
+  identity.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(identityTimer);lookup();}});
+  $('profileSaveBtn').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();clearTimeout(identityTimer);lookup();},true);
   function formFill() {
     window.preparationExtras?.fill(settings);
     for(const k of ['name','date','start','end','venue']) $('prep'+k[0].toUpperCase()+k.slice(1)).value=settings[k];
@@ -41,7 +45,7 @@
       if(!connected())return reject(new Error('Google Apps Script 연결 후 사용할 수 있습니다.'));
       let timer;
       const runner=google.script.run.withSuccessHandler(v=>{clearTimeout(timer);resolve(v);}).withFailureHandler(e=>{clearTimeout(timer);reject(new Error(e.message||'연결 실패'));});
-      if(typeof runner[method]!=='function')return reject(new Error(deploymentHelp));
+      if(typeof runner[method]!=='function')return reject(new Error(method==='getPreparationV4'?'본인 이름 조회용 서버 업데이트(V4)가 필요합니다. 관리자에게 문의해주세요.':deploymentHelp));
       timer=setTimeout(()=>reject(new Error('응답이 지연됩니다. 최신 정보를 불러와 저장 여부를 확인해주세요.')),20000);
       try{runner[method](...args);}catch(e){clearTimeout(timer);reject(e);}
     });
@@ -65,14 +69,11 @@
     $('evaluationSummary').textContent=`${settings.name} · ${SECURITY_DATETIME_FIXED}`;
     fillAutoCommitFields();$('s_company').value=settings.companies[currentCompany];renderCompanyTabs();
     if(credentials?.id!=='8') {
-      identity.replaceChildren(new Option('본인 이름을 선택해주세요',''));
-      settings.reviewers.filter(r=>r?.name).forEach(r=>identity.add(new Option(`${r.name} · ${r.org}`,r.id)));
       const profile=snapshot.selectedReviewer;
-      if(!profile){selectedId='';clearIdentity();}
-      identity.value=selectedId;
-      if(profile)identityLocked=true;
-      identityStatus.textContent=profile?'본인 정보가 서류에 반영되었습니다. 다른 평가위원으로 변경하려면 로그아웃해주세요.':identityLocked?'명단이 변경되었습니다. 로그아웃 후 본인 이름을 다시 선택해주세요.':'어느 자리에서든 본인 이름을 선택해주세요.';
-      if(profile) {window.__evalProfile={org:profile.org,name:profile.name};applyEvalProfile();for(const key of ['title','phone','email'])$('c_'+key).value=profile[key]||'';$('profileOrgInput').value=profile.org;$('profileNameInput').value=profile.name;}
+      if(!profile){clearIdentity();identityLocked=false;}
+      else {identityLocked=true;window.__evalProfile={org:[profile.org,profile.title].filter(Boolean).join(' / '),name:profile.name};applyEvalProfile();$('c_org').value=profile.org||'';$('c_title').value=profile.title||'';$('profileOrgInput').value=window.__evalProfile.org;identity.value=profile.name;}
+      identityStatus.textContent=profile?'본인 소속·직위가 서류에 반영되었습니다. 이름 변경은 로그아웃 후 진행해주세요.':selectedName?'등록된 정보를 확인할 수 없습니다. 성명을 확인하거나 관리자에게 문의해주세요.':'본인 성명을 입력하면 소속·직위를 확인합니다. 다른 위원 명단은 표시하지 않습니다.';
+
     }
     document.querySelectorAll('.doc-wrap').forEach(fitScreenFields);
     if(!dirty){formFill();cache();}
@@ -82,11 +83,11 @@
     if(!credentials || loading || saving)return;
     const current=epoch;loading=true;identity.disabled=true;
     try {
-      const snapshot=await rpc('getPreparationV3',credentials.id,credentials.password,selectedId);
+      const snapshot=await rpc(credentials.id==='8'?'getPreparationV3':'getPreparationV4',credentials.id,credentials.password,selectedName);
       if(current!==epoch || snapshot.revision<revision)return;
       if(dirty && revision && snapshot.revision!==revision && !force) { $('prepStatus').textContent='다른 관리자가 기초정보를 변경했습니다. 최신 정보 불러오기를 누르면 작성 중인 내용이 교체됩니다.';return; }
       if(force)dirty=false;
-      if(snapshot.apiVersion!==3)throw new Error(deploymentHelp);apply(snapshot);if(connectionError)$('prepStatus').textContent='연결되었습니다. 입력 내용을 확인한 후 저장해주세요.';connectionError='';$('prepConnection').textContent='Google Drive 연결됨 · 30초마다 최신 정보 확인';
+      if(credentials.id!=='8'&&snapshot.apiVersion!==4)throw new Error('개인정보 보호용 서버 업데이트가 필요합니다. 관리자에게 문의해주세요.');if(credentials.id==='8'&&snapshot.apiVersion!==3)throw new Error(deploymentHelp);apply(snapshot);if(connectionError)$('prepStatus').textContent='연결되었습니다. 입력 내용을 확인한 후 저장해주세요.';connectionError='';$('prepConnection').textContent='Google Drive 연결됨 · 30초마다 최신 정보 확인';
       return snapshot;
     } catch(e) {
       if(current===epoch){connectionError=e.message;$('prepConnection').textContent='기초정보 연결 실패: '+connectionError;$('prepStatus').textContent=connectionError;identityStatus.textContent=connectionError;}
@@ -95,14 +96,14 @@
     finally {loading=false;identity.disabled=identityLocked;}
   }
   window.preparationLogin=(id,password)=>{
-    epoch++;connectionError='';$('prepStatus').textContent='';selectedId='';identityLocked=false;identityStatus.textContent='';clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');window.planLogin?.(id==='8'?'admin':'reviewer');window.appointmentLogin?.(id==='8'?'admin':'reviewer');window.signatureLogin?.(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();restore();window.dispatchEvent(new Event('bipa:admin-login'));
+    epoch++;connectionError='';$('prepStatus').textContent='';selectedName='';identityLocked=false;identityStatus.textContent='';identity.value='';identity.disabled=false;clearTimeout(identityTimer);clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');window.planLogin?.(id==='8'?'admin':'reviewer');window.appointmentLogin?.(id==='8'?'admin':'reviewer');window.signatureLogin?.(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();restore();window.dispatchEvent(new Event('bipa:admin-login'));
     $('prepSave').disabled=!connected();$('prepReload').disabled=!connected();
     if(connected())refresh().catch(()=>{});
     else {connectionError='이 브라우저에는 자동 저장됩니다. 다른 PC와 Drive 동기화하려면 상단의 Google 연결 자료실 열기로 접속해주세요.';$('prepConnection').textContent=connectionError;$('prepStatus').textContent=connectionError;}
   };
-  window.preparationLogout=()=>{window.dispatchEvent(new Event('bipa:logout'));epoch++;credentials=null;selectedId='';identity.replaceChildren();revision=0;dirty=false;settings.reviewers=Array(7).fill(null);settings.presenters=[];formFill();localStatus.textContent='';};
+  window.preparationLogout=()=>{window.dispatchEvent(new Event('bipa:logout'));epoch++;credentials=null;selectedName='';identity.value='';clearTimeout(identityTimer);revision=0;dirty=false;settings.reviewers=Array(7).fill(null);settings.presenters=[];formFill();localStatus.textContent='';};
   window.preparationBeforePDF=async()=>{
-    if(connected()) { if(loading||saving)throw new Error('기초정보 동기화가 끝난 뒤 다시 시도해주세요.');await refresh();if(!revision)throw new Error('기초정보를 먼저 불러와주세요.');if(credentials?.id!=='8'&&!selectedId)throw new Error('본인 이름을 먼저 선택해주세요.'); }
+    if(connected()) { if(loading||saving)throw new Error('기초정보 동기화가 끝난 뒤 다시 시도해주세요.');await refresh();if(!revision)throw new Error('기초정보를 먼저 불러와주세요.');if(credentials?.id!=='8'&&!identityLocked)throw new Error('본인 이름을 입력해 확인해주세요.'); }
   };
   $('preparationForm').addEventListener('input',()=>{dirty=true;cache();});
   $('prepReload').addEventListener('click',()=>{if(dirty&&!confirm('작성 중인 내용을 최신 저장 정보로 바꾸시겠습니까?'))return;refresh(true).catch(()=>{});});

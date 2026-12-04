@@ -20,8 +20,8 @@ function scoped_(snapshot,id,selectedId){
  result.settings.reviewers=result.settings.reviewers.map((r,i)=>r?Object.assign({id:'legacy-'+i},r):null);
  if(String(id)!=='8'){
   result.settings.presenters=[];
-  result.selectedReviewer=result.settings.reviewers.find(r=>r && r.id===selectedId)||null;
-  result.settings.reviewers=result.settings.reviewers.map(r=>r?{id:r.id,name:r.name,org:r.org}:null);
+  result.selectedReviewer=null;
+  result.settings.reviewers=Array(7).fill(null);
  }
  return result;
 }
@@ -56,3 +56,15 @@ function savePreparation(){throw new Error('페이지를 새로고침한 후 다
 
 function getPreparationV2(id,password,selectedId){return getPreparationV3(id,password,selectedId);}
 function savePreparationV2(){throw new Error('페이지를 새로고침한 후 다시 저장해주세요.');}
+
+// V4: reviewers never receive a roster; only a unique exact-name match is returned.
+function getPreparationV4(id,password,name){
+ authorize_(id,password,false);const snapshot=read_(),result=scoped_(snapshot,id,'');result.apiVersion=4;
+ if(String(id)!=='8'&&name){
+  const query=text_(name,100,true).replace(/\s/g,'');
+  const matches=snapshot.settings.reviewers.filter(r=>r&&r.name.replace(/\s/g,'')===query);
+  if(matches.length>1)throw new Error('동명이인이 있어 자동 확인할 수 없습니다. 관리자에게 문의해주세요.');
+  if(matches.length===1){const r=matches[0];result.selectedReviewer={name:r.name,org:r.org,title:r.title};}
+ }
+ return result;
+}
