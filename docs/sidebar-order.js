@@ -1,11 +1,12 @@
 (() => {
   const nav=document.getElementById('sideNav');if(!nav)return;
+  const footer=document.createElement('div');footer.className='sidebar-footer';nav.append(footer);
   const key='bipa.sidebar-order.v1';
   const buttons=()=>[...nav.querySelectorAll('.side-btn[data-panel]')];
   const original=buttons().map(b=>b.dataset.panel);
   function arrange(order){
     const nodes=buttons(),known=new Map(nodes.map(b=>[b.dataset.panel,b]));
-    for(const id of [...new Set([...order,...original])])if(known.has(id))nav.append(known.get(id));
+    for(const id of [...new Set([...order,...original])])if(known.has(id))nav.insertBefore(known.get(id),footer);
   }
   try{const order=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(order)){const restored=order.filter(id=>typeof id==='string');if(!restored.includes('panel-appointment')&&restored.includes('panel-plan'))restored.splice(restored.indexOf('panel-plan')+1,0,'panel-appointment');if(!restored.includes('panel-signature')&&restored.includes('panel-appointment'))restored.splice(restored.indexOf('panel-appointment')+1,0,'panel-signature');arrange(restored);}}catch(_){}
   const tools=document.createElement('div');tools.className='sidebar-order-tools';
@@ -13,7 +14,7 @@
   const editor=document.createElement('div');editor.id='sidebarOrderEditor';editor.hidden=true;
   const help=document.createElement('p');help.textContent='▲ ▼ 버튼으로 이동하세요. 이 브라우저에 자동 저장됩니다.';
   const list=document.createElement('div');const reset=document.createElement('button');reset.type='button';reset.textContent='기본 순서로 복원';reset.className='sidebar-order-toggle';
-  const status=document.createElement('p');status.setAttribute('role','status');status.className='sidebar-order-status';editor.append(help,list,reset,status);tools.append(toggle,editor);nav.prepend(tools);
+  const status=document.createElement('p');status.setAttribute('role','status');status.className='sidebar-order-status';editor.append(help,list,reset,status);tools.append(toggle,editor);footer.append(tools);const calibration=document.getElementById('calibToggleBtn');if(calibration)footer.append(calibration);
   const visible=()=>buttons().filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
   function save(){try{localStorage.setItem(key,JSON.stringify(buttons().map(b=>b.dataset.panel)));return true;}catch(_){return false;}}
   function render(focusId,direction){
