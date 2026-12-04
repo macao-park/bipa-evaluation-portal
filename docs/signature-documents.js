@@ -28,13 +28,13 @@
     function cell(value,x,y,w,h,size=10,align='center',shade=false,family='Gothic'){if(shade){doc.setFillColor(240);doc.rect(x,y,w,h,'F');}doc.rect(x,y,w,h);text(value,x,y,w,h,size,align,family);}
     function line(x1,y1,x2,y2){doc.line(x1,y1,x2,y2);}
     documents.forEach((source,i)=>{
-      if(i)doc.addPage('a4');const s=source.settings,r=source.reviewer,date=source.blocks.find(b=>b.type==='signature').date;
+      if(i)doc.addPage('a4');const f=source.fields||{};const s=source.settings,r=source.reviewer,date=source.blocks.find(b=>b.type==='signature').date;
       if(source.title==='평가위원 위촉 승낙서'){
         text(source.title,21,22,168,15,22,'center','Heading');const x=21,y=40,w=168;
         cell('평가명',x,y,31,14,11,'center',false,'Heading');cell(s.name,52,y,137,14,10);
         cell('성  명',21,54,31,18,11,'center',false,'Heading');cell(r.name,52,54,56,18,11);cell('소  속',108,54,30,9,11,'center',false,'Heading');cell(r.org,138,54,51,9,10);cell('직  위',108,63,30,9,11,'center',false,'Heading');cell(r.title,138,63,51,9,10);
-        cell('주민등록번호',21,72,31,18,10,'center',false,'Heading');cell('',52,72,56,18);cell('연락처',108,72,30,9,10,'center',false,'Heading');cell(r.phone,138,72,51,9,9);cell('이메일',108,81,30,9,10,'center',false,'Heading');cell(r.email,138,81,51,9,8.5);
-        cell('주  소',21,90,31,9,11,'center',false,'Heading');cell('',52,90,137,9);cell('은행명',21,99,31,9,10,'center',false,'Heading');cell('',52,99,56,9);cell('계좌번호',108,99,30,9,10,'center',false,'Heading');cell('',138,99,51,9);
+        cell('주민등록번호',21,72,31,18,10,'center',false,'Heading');cell(f.rrn||'',52,72,56,18);cell('연락처',108,72,30,9,10,'center',false,'Heading');cell(r.phone,138,72,51,9,9);cell('이메일',108,81,30,9,10,'center',false,'Heading');cell(r.email,138,81,51,9,8.5);
+        cell('주  소',21,90,31,9,11,'center',false,'Heading');cell(f.address||'',52,90,137,9);cell('은행명',21,99,31,9,10,'center',false,'Heading');cell(f.bank||'',52,99,56,9);cell('계좌번호',108,99,30,9,10,'center',false,'Heading');cell(f.account||'',138,99,51,9);
         doc.rect(21,108,168,72);text(source.blocks[1].text,25,111,160,22,11,'center');text(date,21,133,168,12,11,'center','Myeongjo');text('성명 : '+r.name,113,149,46,10,11,'center','Heading');text('(서명)',168,149,20,10,11,'center','Heading');text('(재)부산정보산업진흥원장  귀하',21,165,168,12,16,'center','Heading');
         cell('개인정보 수집·이용에 관한 동의',21,180,168,8,11,'center',false,'Heading');doc.rect(21,188,168,80);
         const paragraphs=source.blocks.filter(b=>b.type==='p').slice(2);let cy=191;for(const [j,p] of paragraphs.entries()){const height=[15,22,21][j]||16;text(p.text,23,cy,164,height,8.6,'left');cy+=height;}
@@ -50,10 +50,10 @@
         const top=74,header=8,rh=8.2;[ ['평가항목',21,35],['내용',56,109],['배점',165,12],['점수',177,12]].forEach(([v,x,w])=>cell(v,x,top,w,header,9,'center',true,'Heading'));
         const groups=[[0,2,'추진실적 관리의\n적정성 (25)'],[2,3,'중간 성과물의\n완성도 (30)'],[5,1,'사업비 집행 및\n관리 적정성 (10)'],[6,2,'시장성·사업화\n가능성 (20)'],[8,2,'확장성 및 ESG\n(15)']];
         for(const [start,count,label] of groups)cell(label,21,top+header+start*rh,35,count*rh,9,'center',false,'Heading');
-        criteria.forEach((row,i)=>{const y=top+header+i*rh;cell('• '+row[1],56,y,109,rh,8.4,'left');cell(row[2],165,y,12,rh,9);cell('',177,y,12,rh);});
-        const end=top+header+10*rh;cell('합 계(100점)',21,end,144,8,10,'center',true,'Heading');cell('100',165,end,12,8,10,'center',true);cell('',177,end,12,8,10,'center',true);
-        const opinion=end+12;cell('평가\n의견',21,opinion,20,43,11,'center',true,'Heading');cell('',41,opinion,148,43);
-        const footer=opinion+43;cell('평가자',21,footer,20,18,10,'center',true,'Heading');cell('소속(직위)',41,footer,62,6,9,'center',false,'Heading');cell('성명',103,footer,39,6,9,'center',false,'Heading');cell('서명',142,footer,47,6,9,'center',false,'Heading');cell([r.org,r.title].filter(Boolean).join(' / '),41,footer+6,62,12,10);cell(r.name,103,footer+6,39,12,10);cell('',142,footer+6,47,12);
+        criteria.forEach((row,i)=>{const y=top+header+i*rh;cell('• '+row[1],56,y,109,rh,8.4,'left');cell(row[2],165,y,12,rh,9);cell(f.scores?.[i]??'',177,y,12,rh);});
+        const end=top+header+10*rh;cell('합 계(100점)',21,end,144,8,10,'center',true,'Heading');cell('100',165,end,12,8,10,'center',true);cell(f.total??'',177,end,12,8,10,'center',true);
+        const opinion=end+12;cell('평가\n의견',21,opinion,20,43,11,'center',true,'Heading');cell(f.opinion||'',41,opinion,148,43,10,'left');
+        const footer=opinion+43;cell('평가자',21,footer,20,18,10,'center',true,'Heading');cell('소속(직위)',41,footer,62,6,9,'center',false,'Heading');cell('성명',103,footer,39,6,9,'center',false,'Heading');cell('서명',142,footer,47,6,9,'center',false,'Heading');cell([r.org,r.title].filter(Boolean).join(' / '),41,footer+6,62,12,10);cell(r.name,103,footer+6,39,12,10);cell(f.sign||'',142,footer+6,47,12);
         text(date,21,footer+22,168,10,11,'center','Myeongjo');text('(재)부산정보산업진흥원',21,footer+33,168,9,11,'center','Heading');
       }
     });return doc;

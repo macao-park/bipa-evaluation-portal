@@ -658,9 +658,9 @@
   <!-- Screen 3: content -->
   <section id="screen-content" class="screen">
     <button class="back-link" id="backFromContent">← 로그아웃</button>
-    <p id="evaluationSummary" role="status"></p><p class="welcome"><b id="welcomeName"></b>님, 환영합니다.<span id="adminBadgeWrap"></span></p>
+    <p id="evaluationSummary" role="status"></p><p class="welcome" hidden><b id="welcomeName"></b>님, 환영합니다.<span id="adminBadgeWrap"></span></p>
 
-    <div id="profileBanner" style="display:none; background:var(--accent-soft); border-radius:14px; padding:16px 18px; margin-bottom:20px;">
+    <div id="profileBanner" style="display:none; padding:8px 0; margin-bottom:20px;">
       <p style="font-size:13.5px; font-weight:700; color:var(--accent-ink); margin:0 0 10px;">본인 성명을 입력해주세요. 소속·직위가 자동으로 표시됩니다.</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
         <input type="text" id="profileOrgInput" placeholder="소속(직위)" style="flex:1; min-width:140px; padding:9px 12px; border-radius:10px; border:1px solid var(--line); font-size:14px; font-family:inherit;">
@@ -1103,20 +1103,7 @@
   async function generateAndDownloadPDF(fileBaseName) {
     await preparePDF();
 
-    const img1 = document.getElementById('commitImg1Tag');
-    const img2 = document.getElementById('commitImg2Tag');
-
-    const page1Data = renderPageToDataURL(img1, PAGE1_FIELDS);
-    const page2Data = renderPageToDataURL(img2, PAGE2_FIELDS);
-
-    const { jsPDF } = window.jspdf;
-    const w1 = img1.naturalWidth, h1 = img1.naturalHeight;
-    const w2 = img2.naturalWidth, h2 = img2.naturalHeight;
-
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    doc.addImage(page1Data, 'JPEG', 0, 0, 210, 297);
-    doc.addPage('a4');
-    doc.addImage(page2Data, 'JPEG', 0, 0, 210, 297);
+    const doc=await window.BipaReviewerDocuments.commitPDF();
     doc.save(fileBaseName + '.pdf');
   }
 
@@ -1276,30 +1263,7 @@
     if (uploadWindow) uploadWindow.opener = null;
     try {
       await preparePDF();
-      const { jsPDF } = window.jspdf;
-      const canvas = document.getElementById('scoreCanvas');
-      let doc = null;
-
-
-      for (let i = 0; i < COMPANY_COUNT; i++) {
-        currentCompany = i;
-        loadCompany(i);
-        drawEvalPreview();
-        const w = canvas.width, h = canvas.height;
-        const pageData = canvas.toDataURL('image/jpeg', 0.92);
-        if (!doc) {
-          doc = new jsPDF({ unit: 'mm', format: 'a4' });
-        } else {
-          doc.addPage('a4');
-        }
-        doc.addImage(pageData, 'JPEG', 0, 0, 210, 297);
-      }
-
-      currentCompany = savedCurrent;
-      loadCompany(currentCompany);
-      renderCompanyTabs();
-      drawEvalPreview();
-
+      const doc=await window.BipaReviewerDocuments.evaluationPDF(companyData);
       doc.save('평가표_' + name + '_' + Date.now() + '.pdf');
       showModal('PDF가 다운로드되었습니다', '기업 7개사 평가표 ' + COMPANY_COUNT + '페이지가 한 파일로 합쳐졌습니다. 다운로드된 PDF 파일을 잠시 후 열리는 제출용 화면에 첨부해서 제출해주세요.');
       finishUpload(uploadWindow, EVAL_UPLOAD_FORM_URL);
@@ -1717,7 +1681,7 @@
 </script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/vendor/xlsx.full.min.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/excel-import.js"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js?v=72e1dd788e9c"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js?v=491863158f8f"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-parser.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-import.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/plan-generator.js?v=5dcf8695408a"></script>
@@ -1725,11 +1689,12 @@
 <script src="https://macao-park.github.io/bipa-evaluation-portal/plan-hwpx.js?v=b51c5c9e09c4"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/plan-ui.js?v=3cbc7dfd522a"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/appointment-letter.js?v=ee2648a6ba82"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/signature-documents.js?v=eba58fa0f86c"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/signature-documents.js?v=8dc6290f64c7"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/signature-ui.js?v=d79566f78e95"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/sidebar-order.js?v=47262a33384e"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/timetable.js?v=457ca6f83f9c"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/evaluation-fee.js?v=c3c0fbce70d2"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/admin-session.js?v=a719882f772e"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/reviewer-documents.js?v=57c6fd05c34a"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/admin-session.js?v=6ce412c1e683"></script>
 </body>
 </html>

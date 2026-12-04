@@ -50,6 +50,7 @@
       try{runner[method](...args);}catch(e){clearTimeout(timer);reject(e);}
     });
   }
+  window.preparationDocumentData=()=>({name:settings.name,date:settings.date,start:settings.start,end:settings.end,venue:settings.venue,companies:[...settings.companies],companyDetails:settings.companyDetails||[]});
   function dateText() { const [y,m,d]=settings.date.split('-').map(Number);return `${y}. ${m}. ${d}.`; }
   window.syncPreparationDocuments=()=>{
     const date=dateText(),[y,m,d]=settings.date.split('-');
