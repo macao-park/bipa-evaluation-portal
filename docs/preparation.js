@@ -83,7 +83,7 @@
     finally {loading=false;identity.disabled=identityLocked;}
   }
   window.preparationLogin=(id,password)=>{
-    epoch++;connectionError='';$('prepStatus').textContent='';selectedId='';identityLocked=false;identityStatus.textContent='';clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');window.planLogin?.(id==='8'?'admin':'reviewer');window.appointmentLogin?.(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();
+    epoch++;connectionError='';$('prepStatus').textContent='';selectedId='';identityLocked=false;identityStatus.textContent='';clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');window.planLogin?.(id==='8'?'admin':'reviewer');window.appointmentLogin?.(id==='8'?'admin':'reviewer');window.signatureLogin?.(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();
     $('prepSave').disabled=!connected();$('prepReload').disabled=!connected();
     if(connected())refresh().catch(()=>{});
     else {connectionError='GitHub 미리보기에서는 저장할 수 없습니다. 상단의 Google 연결 자료실 열기로 접속해주세요.';$('prepConnection').textContent=connectionError;$('prepStatus').textContent=connectionError;}

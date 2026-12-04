@@ -1,0 +1,6 @@
+const fs=require('fs'),assert=require('node:assert/strict'),{jsPDF}=require('jspdf'),D=require('../docs/signature-documents.js');
+const s={name:'2026 성장형 AI 신기술 글로벌 영상 콘텐츠 제작지원 중간평가',date:'2026-11-11',start:'13:00',end:'17:45',venue:'부산 시험장 4층',companies:Array.from({length:7},(_,i)=>'시험기업'+(i+1)),companyDetails:Array.from({length:7},()=>({content:'인공지능을 활용한 부산 지역 영상 콘텐츠 제작과 실감형 프로젝트',genre:'실감콘텐츠'}))};const r={name:'시험위원',org:'시험기관',title:'연구원',phone:'010-0000-0000',email:'reviewer@example.test'};
+const pages=D.pages(s,r);assert.equal(pages.length,9);assert.equal(D.pages(s,r,'evaluation').length,7);assert.equal(D.pages(s,r,'security').length,1);assert.equal(D.criteria.reduce((n,r)=>n+r[2],0),100);
+for(const p of pages){for(const b of p.blocks){if(b.type==='signature')assert(!('signature' in b));if(b.header){for(const row of b.rows.slice(1))assert.equal(row[3],'');}}}
+assert(D.html(pages).includes('signbox'));assert.throws(()=>D.pages({...s,venue:''},r),/장소/);
+const pdf=D.pdf(pages,jsPDF,fs.readFileSync('docs/vendor/NanumGothic-Regular.ttf').toString('base64'));fs.writeFileSync('/tmp/bipa-signature-sample.pdf',Buffer.from(pdf.output('arraybuffer')));assert.equal(pdf.getNumberOfPages(),9);console.log('PASS: 9 unsigned forms, 7 company evaluations, blank scores/signatures, font-embedded PDF and missing metadata guard');
