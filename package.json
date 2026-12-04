@@ -1,0 +1,1 @@
+{"name":"bipa-evaluation-portal","private":true,"scripts":{"test":"node tests/preparation.cjs"},"devDependencies":{"@napi-rs/canvas":"^1.2.1","jsdom":"^31.0.1","jspdf":"^4.2.1"}}
