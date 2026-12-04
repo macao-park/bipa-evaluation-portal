@@ -3,6 +3,7 @@
   let credentials=null, revision=0, dirty=false, loading=false, saving=false, epoch=0;
   let settings={name:BUSINESS_NAME,date:'2026-09-17',start:'13:00',end:'17:45',venue:'',companies:Array.from({length:7},(_,i)=>'기업'+(i+1)),reviewers:Array(7).fill(null)};
   const connected=()=>Boolean(window.google?.script?.run);
+  if(connected() && $('googlePortalLink')) $('googlePortalLink').hidden=true;
   for(let i=0;i<7;i++) {
     const row=document.createElement('div');row.className='prep-reviewer';
     const title=document.createElement('strong');title.textContent=(i+1)+'번';row.append(title);
@@ -65,7 +66,7 @@
     epoch++;credentials={id,password};revision=0;dirty=false;formFill();
     $('prepSave').disabled=!connected();$('prepReload').disabled=!connected();
     if(connected())refresh().catch(()=>{});
-    else $('prepConnection').textContent='Google Apps Script 배포 연결 대기 중입니다. 현재 주소에서는 공통 저장소 저장을 사용할 수 없습니다.';
+    else $('prepConnection').textContent='상단의 Google 연결 자료실 열기를 눌러 접속해주세요. 그곳에서 평가준비 저장과 다른 노트북 동기화를 사용할 수 있습니다.';
   };
   window.preparationLogout=()=>{epoch++;credentials=null;revision=0;dirty=false;settings.reviewers=Array(7).fill(null);formFill();};
   window.preparationBeforePDF=async()=>{

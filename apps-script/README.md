@@ -1,5 +1,9 @@
 # Google Apps Script + Google Drive 연결
 
+배포된 웹앱: https://script.google.com/macros/s/AKfycbxabQr3edknEf2GMHgpeYM-7uhDb7jcLlql0X1OfBd0osg8KTKIL8SrPad_tEdDgqFRzg/exec
+
+기존 배포가 있으므로 새 프로젝트를 만들 필요가 없습니다. 운영은 위 주소에서 진행합니다.
+
 ## 한 번만 할 배포 설정
 
 1. https://script.google.com/home 에서 새 프로젝트를 만듭니다. 이름: `BIPA 평가준비`.

@@ -4,7 +4,9 @@
 
 관리자 `8 / 8`로 로그인하면 **평가준비** 탭에서 평가명·일자·시간·장소·평가위원 정보·기업명을 입력할 수 있습니다. 평가위원 계정은 `1 / 1`~`7 / 7`입니다.
 
-**현재 연결 상태:** Apps Script/Drive 연동 코드와 입력 화면은 구현되었습니다. 실제 Google 계정의 Apps Script 웹앱 배포 및 권한 승인은 아직 완료되지 않았습니다. GitHub 페이지에서 공유 저장은 비활성화됩니다.
+**현재 연결 상태:** Apps Script 웹앱 주소를 연결했고 HTTP 응답과 자료실 HTML 제공을 확인했습니다. 실제 Google Drive 저장·다른 브라우저 동기화는 브라우저 연결 장애로 아직 실환경 검증하지 못했습니다.
+
+Google 연결 자료실: https://script.google.com/macros/s/AKfycbxabQr3edknEf2GMHgpeYM-7uhDb7jcLlql0X1OfBd0osg8KTKIL8SrPad_tEdDgqFRzg/exec
 
 [Google Apps Script 배포 안내](apps-script/README.md)에 따라 `apps-script/Code.gs`를 한 번 배포하면 Google Drive의 비공개 JSON에 저장하고 모든 노트북에서 동기화합니다. 생성된 웹앱 `/exec` 주소로 접속해야 합니다.
 
