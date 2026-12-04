@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  let credentials=null, revision=0, dirty=false, loading=false, saving=false, epoch=0, selectedId='', identityLocked=false;
+  let credentials=null, revision=0, dirty=false, loading=false, saving=false, epoch=0, selectedId='', identityLocked=false, connectionError='';
   let settings={name:BUSINESS_NAME,date:'2026-09-17',start:'13:00',end:'17:45',venue:'',companies:Array.from({length:7},(_,i)=>'기업'+(i+1)),reviewers:Array(7).fill(null)};
   const connected=()=>Boolean(window.google?.script?.run);
   if(connected() && $('googlePortalLink')) $('googlePortalLink').hidden=true;
@@ -23,11 +23,15 @@
     for(const k of ['name','date','start','end','venue']) $('prep'+k[0].toUpperCase()+k.slice(1)).value=settings[k];
     for(let i=0;i<7;i++) { $(`prepReviewer${i}_name`).dataset.reviewerId=settings.reviewers[i]?.id||''; $('prepCompany'+i).value=settings.companies[i];for(const k of ['name','org','title','phone','email']) $(`prepReviewer${i}_${k}`).value=settings.reviewers[i]?.[k]||''; }
   }
+  const deploymentHelp='현재 Apps Script 배포에 새 저장 기능(V3)이 없습니다. 최신 Code.gs로 교체하고 저장 → 배포 → 배포 관리 → 수정(연필) → 새 버전 → 배포 후 이 페이지를 새로고침해주세요. 코드 저장만으로는 적용되지 않습니다.';
   function rpc(method,...args) {
     return new Promise((resolve,reject)=>{
       if(!connected())return reject(new Error('Google Apps Script 연결 후 사용할 수 있습니다.'));
-      const timer=setTimeout(()=>reject(new Error('응답이 지연됩니다. 최신 정보를 불러와 저장 여부를 확인해주세요.')),20000);
-      google.script.run.withSuccessHandler(v=>{clearTimeout(timer);resolve(v);}).withFailureHandler(e=>{clearTimeout(timer);reject(new Error(e.message||'연결 실패'));})[method](...args);
+      let timer;
+      const runner=google.script.run.withSuccessHandler(v=>{clearTimeout(timer);resolve(v);}).withFailureHandler(e=>{clearTimeout(timer);reject(new Error(e.message||'연결 실패'));});
+      if(typeof runner[method]!=='function')return reject(new Error(deploymentHelp));
+      timer=setTimeout(()=>reject(new Error('응답이 지연됩니다. 최신 정보를 불러와 저장 여부를 확인해주세요.')),20000);
+      try{runner[method](...args);}catch(e){clearTimeout(timer);reject(e);}
     });
   }
   function dateText() { const [y,m,d]=settings.date.split('-').map(Number);return `${y}. ${m}. ${d}.`; }
@@ -69,16 +73,19 @@
       if(current!==epoch || snapshot.revision<revision)return;
       if(dirty && revision && snapshot.revision!==revision && !force) { $('prepStatus').textContent='다른 관리자가 기초정보를 변경했습니다. 최신 정보 불러오기를 누르면 작성 중인 내용이 교체됩니다.';return; }
       if(force)dirty=false;
-      if(snapshot.apiVersion!==3)throw new Error('Apps Script를 최신 Code.gs로 새 버전 배포해주세요.');apply(snapshot);$('prepConnection').textContent='Google Drive 연결됨 · 30초마다 최신 정보 확인';
+      if(snapshot.apiVersion!==3)throw new Error(deploymentHelp);apply(snapshot);if(connectionError)$('prepStatus').textContent='연결되었습니다. 입력 내용을 확인한 후 저장해주세요.';connectionError='';$('prepConnection').textContent='Google Drive 연결됨 · 30초마다 최신 정보 확인';
       return snapshot;
-    } catch(e) {if(current===epoch)$('prepConnection').textContent='기초정보 연결 실패: '+e.message+' 최신 Code.gs를 Apps Script에서 새 버전으로 배포해주세요.';identityStatus.textContent=$('prepConnection').textContent;throw e;}
+    } catch(e) {
+      if(current===epoch){connectionError=e.message;$('prepConnection').textContent='기초정보 연결 실패: '+connectionError;$('prepStatus').textContent=connectionError;identityStatus.textContent=connectionError;}
+      throw e;
+    }
     finally {loading=false;identity.disabled=identityLocked;}
   }
   window.preparationLogin=(id,password)=>{
-    epoch++;selectedId='';identityLocked=false;identityStatus.textContent='';clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();
+    epoch++;connectionError='';$('prepStatus').textContent='';selectedId='';identityLocked=false;identityStatus.textContent='';clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();
     $('prepSave').disabled=!connected();$('prepReload').disabled=!connected();
     if(connected())refresh().catch(()=>{});
-    else $('prepConnection').textContent='상단의 Google 연결 자료실 열기를 눌러 접속해주세요. 그곳에서 평가준비 저장과 다른 노트북 동기화를 사용할 수 있습니다.';
+    else {connectionError='GitHub 미리보기에서는 저장할 수 없습니다. 상단의 Google 연결 자료실 열기로 접속해주세요.';$('prepConnection').textContent=connectionError;$('prepStatus').textContent=connectionError;}
   };
   window.preparationLogout=()=>{window.dispatchEvent(new Event('bipa:logout'));epoch++;credentials=null;selectedId='';identity.replaceChildren();revision=0;dirty=false;settings.reviewers=Array(7).fill(null);settings.presenters=[];formFill();};
   window.preparationBeforePDF=async()=>{
@@ -89,7 +96,7 @@
   $('preparationForm').addEventListener('submit',async e=>{
     e.preventDefault();if(activeRole!=='admin'||credentials?.id!=='8'||saving)return;
     if(loading){$('prepStatus').textContent='최신 정보를 불러오는 중입니다. 잠시 후 저장해주세요.';return;}
-    if(!revision){$('prepStatus').textContent='최신 정보를 먼저 불러와주세요.';return;}
+    if(!revision){$('prepStatus').textContent=connectionError||'서버 연결이 아직 완료되지 않았습니다. 평가준비의 최신 정보 불러오기를 누르고 연결 상태를 확인해주세요.';return;}
     const next={};for(const k of ['name','date','start','end','venue'])next[k]=$('prep'+k[0].toUpperCase()+k.slice(1)).value.trim();
     if(next.start>=next.end){$('prepStatus').textContent='종료 시간을 시작 시간 이후로 입력해주세요.';return;}
     next.companies=Array.from({length:7},(_,i)=>$('prepCompany'+i).value.trim());

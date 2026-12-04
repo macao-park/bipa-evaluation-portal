@@ -71,5 +71,10 @@ vm.createContext(backend);vm.runInContext(fs.readFileSync(require('path').join(_
  const applyPresenter=[...$('presenterImport').querySelectorAll('button')].find(b=>b.textContent==='확인한 명단 적용');applyPresenter.click();assert.equal(d.querySelectorAll('#presenterRows tr').length,1);assert.equal(JSON.parse(stored).settings.presenters.length,0);
  $('preparationForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await tick();assert.equal(JSON.parse(stored).settings.presenters[0].name,'발표시험');assert.equal(backend.getPreparationV3('1','1').settings.presenters.length,0);assert.equal(JSON.parse(stored).settings.companyDetails[6].content,'작품6');w.eval('switchCompany(6)');assert($('companyContentInfo').textContent.includes('작품6'));assert.throws(()=>backend.savePreparationV2(),/새로고침/);
  login('1');await tick();assert.equal($('presentersNavBtn').style.display,'none');w.eval("switchPanel('panel-presenters')");assert(!$('panel-presenters').classList.contains('active'));
+ const normalRun=w.google.script.run, beforeFailure=stored;
+ w.google.script.run={withSuccessHandler:()=>({withFailureHandler:()=>({})})};login('8');await tick();
+ assert($('prepStatus').textContent.includes('V3'));assert($('presenterSaveStatus').textContent.includes('새 버전'));
+ input('prepVenue','오류 중 유지할 입력');$('preparationForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await tick();assert($('prepStatus').textContent.includes('코드 저장만'));assert.equal($('prepVenue').value,'오류 중 유지할 입력');assert.equal(stored,beforeFailure);
+ w.google.script.run=normalRun;login('8');await tick();assert(!$('prepStatus').textContent.includes('V3'));
  assert.equal(errors.length,0,errors.join('\n'));dom.window.close();console.log('PASS: admin-only tab, Drive save/load, cross-client refresh, metadata/date/venue/reviewer/company synchronization, score preservation, revision conflict, validation and scoped data');
 })().catch(e=>{console.error(e);process.exit(1)});
