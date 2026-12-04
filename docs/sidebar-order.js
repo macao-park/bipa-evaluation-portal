@@ -1,6 +1,6 @@
 (() => {
   const nav=document.getElementById('sideNav');if(!nav)return;
-  const footer=document.createElement('div');footer.className='sidebar-footer';nav.append(footer);
+  const footer=document.createElement('div');footer.className='sidebar-footer';footer.hidden=true;nav.append(footer);window.addEventListener('bipa:admin-login',()=>{footer.hidden=activeRole!=='admin';});window.addEventListener('bipa:logout',()=>{footer.hidden=true;});
   const key='bipa.sidebar-order.v1';
   const buttons=()=>[...nav.querySelectorAll('.side-btn[data-panel]')];
   const original=buttons().map(b=>b.dataset.panel);

@@ -11,7 +11,7 @@
   const settings=()=>({...window.preparationDocumentData(),venue:window.preparationDocumentData().venue||' '});
   window.BipaReviewerDocuments={
     async commitPDF(){const pages=BipaSignatureDocuments.pages(settings(),{name:value('c_name'),org:value('c_org'),title:value('c_title'),phone:value('c_phone'),email:value('c_email')},'consent').concat(BipaSignatureDocuments.pages(settings(),{name:value('c_name'),org:value('c_org'),title:value('c_title')},'security'));pages[0].fields={rrn:value('c_rrn'),address:value('c_addr'),bank:value('c_bank'),account:value('c_account')};return BipaSignatureDocuments.pdf(pages,window.jspdf.jsPDF,await loadFonts());},
-    async evaluationPDF(data){const pages=BipaSignatureDocuments.pages(settings(),{name:value('s_name'),org:value('s_org')},'evaluation');pages.forEach((page,i)=>{const entry=data[i]||{},scores=Array.from({length:10},(_,n)=>entry['s_'+(n+1)]??'');page.fields={scores,total:scores.reduce((sum,v)=>sum+Number(v||0),0),opinion:entry.s_opinion||'',sign:value('s_sign')};});return BipaSignatureDocuments.pdf(pages,window.jspdf.jsPDF,await loadFonts());}
+    async evaluationPDF(data){const pages=BipaSignatureDocuments.pages(settings(),{name:value('s_name'),org:value('s_org')},'evaluation');pages.forEach((page,i)=>{const entry=data[i]||{},scores=Array.from({length:10},(_,n)=>entry['s_'+(n+1)]??'');page.fields={scores,total:scores.reduce((sum,v)=>sum+Number(v||0),0),opinion:entry.s_opinion||'',sign:''};});return BipaSignatureDocuments.pdf(pages,window.jspdf.jsPDF,await loadFonts());}
   };
   document.querySelectorAll('.doc-wrap').forEach(fitScreenFields);
 })();
