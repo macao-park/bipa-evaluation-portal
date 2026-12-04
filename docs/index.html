@@ -670,8 +670,7 @@
 
     <div class="content-layout">
       <nav class="sidebar" id="sideNav">
-        <button class="side-btn active" data-panel="panel-pres">발표자료</button>
-        <button class="side-btn" data-panel="panel-eval">평가표</button>
+        <button class="side-btn active" data-panel="panel-eval">평가표</button>
         <button class="side-btn" data-panel="panel-commit">위촉승낙서·보안각서</button>
         <button class="side-btn" data-panel="panel-preparation" id="preparationNavBtn" style="display:none;">평가준비</button>
         <button class="side-btn" data-panel="panel-admin" id="adminNavBtn" style="display:none;">관리자 전용</button>
@@ -680,17 +679,7 @@
       <div class="panel-area">
 <div class="panel" id="panel-preparation"><div class="cat"><h3>평가준비</h3><p class="desc">기초정보를 저장하면 평가 안내·평가표·위촉승낙서·보안각서에 반영됩니다.</p><p id="prepConnection" role="status"></p><form id="preparationForm" class="prep-grid"><label class="prep-full">평가명<input id="prepName" required maxlength="200"></label><label>평가일<input id="prepDate" type="date" required></label><label>시작 시간<input id="prepStart" type="time" required></label><label>종료 시간<input id="prepEnd" type="time" required></label><label class="prep-full">장소<input id="prepVenue" maxlength="200" placeholder="평가 장소 입력"></label><fieldset class="prep-full"><legend>윤리감사실 명단 PDF 불러오기</legend><p>PDF는 이 브라우저에서만 읽습니다. 명단의 성명·소속·직위·휴대번호·이메일을 추출하며 원본과 증빙자료는 전송하지 않습니다.</p><label>명단 PDF 선택 (20MB·40쪽 이하)<input id="rosterFile" type="file" accept=".pdf,application/pdf"></label><p id="rosterStatus" role="status" aria-live="polite"></p><div id="rosterPreview" hidden><p>노란색 셀의 섭외 완료 인원만 표시합니다. 추출 내용을 확인한 후 적용하면 기존 명단을 교체합니다. 자리는 자유착석입니다.</p><div style="overflow:auto"><table class="roster-table"><thead><tr><th>원본 위치</th><th>성명</th><th>소속</th><th>직위</th><th>휴대번호</th><th>이메일</th><th>섭외 완료 표시</th></tr></thead><tbody id="rosterRows"></tbody></table></div><div class="roster-actions"><button type="button" id="rosterApply" class="btn">확인한 명단 적용</button><button type="button" id="rosterCancel" class="link-btn">취소</button></div></div></fieldset><fieldset class="prep-full"><legend>평가위원 정보</legend><p>성명·소속·직위·휴대번호·이메일을 입력합니다. 명단 순서는 자리와 무관하며 로그인 후 본인 이름을 선택합니다. 주민등록번호·계좌번호는 저장하지 않습니다.</p><div id="prepReviewers"></div></fieldset><fieldset class="prep-full"><legend>평가 대상 기업</legend><div id="prepCompanies" class="prep-grid"></div></fieldset><p class="prep-full" id="prepStatus" role="status"></p><button class="btn" id="prepSave" type="submit">저장 및 동기화</button><button class="link-btn" id="prepReload" type="button">최신 정보 불러오기</button></form></div></div>
 
-        <div class="panel active" id="panel-pres">
-          <div class="cat">
-            <h3>발표자료</h3>
-            <p class="desc">참여 기업 발표자료를 확인합니다. 새 자료는 관리자가 계속 업로드하니, 접속할 때마다 폴더를 다시 확인해주세요.</p>
-            <div class="link-row">
-              <a class="link-btn" href="https://drive.google.com/drive/folders/1LhaULdyQYT14ZtbYF3C-qhu77e42705m" target="_blank" rel="noopener">발표자료 폴더 열기</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel" id="panel-eval">
+        <div class="panel active" id="panel-eval">
           <p class="doc-heading">평가표 작성</p>
           <button type="button" class="link-btn admin-link" id="calibToggleBtn" style="display:none; margin-bottom:12px; border:1px solid transparent; cursor:pointer;">🛠 좌표 조정 모드 켜기</button>
           <div class="company-tabs" id="companyTabs"></div>
@@ -791,13 +780,14 @@
         <div class="panel" id="panel-admin">
           <div class="cat">
             <h3>관리자 전용<span class="badge">ADMIN</span></h3>
-            <p class="desc">평가위원에게는 보이지 않는 관리용 링크입니다.</p>
+            <p class="desc">평가위원에게는 보이지 않는 관리용 링크입니다. 폴더를 만든 Google 계정으로 Drive에 로그인해주세요.</p>
+            <h4>발표자료</h4><p class="desc">참여 기업의 발표자료를 업로드하고 관리합니다.</p><div class="link-row"><a class="link-btn admin-link" href="https://drive.google.com/drive/folders/1rWp3qu1wQhnwBzEb0eOEm9EBDB4GLUjt" target="_blank" rel="noopener">발표자료 폴더 열기</a></div>
+            <h4>문서 및 양식 관리</h4><p class="desc">제출함은 문서를 직접 보관하는 폴더입니다. 기존 Google 설문으로 제출된 파일은 자동 이동되지 않습니다.</p>
             <div class="link-row">
-              <a class="link-btn admin-link" href="https://drive.google.com/drive/folders/1szkmXmhCnQZp0u0IPIXtl561JUusut7I" target="_blank" rel="noopener">제출함 확인 (자동 생성 문서)</a>
-              <a class="link-btn admin-link" href="https://drive.google.com/drive/folders/1GWokl26Ivt8hINRbB0qgbkHptqozDZzX" target="_blank" rel="noopener">양식 폴더</a>
-              <a class="link-btn admin-link" href="https://drive.google.com/drive/folders/18MtNQhcJxs8qabL3LgEKW_aMgORhFbTS" target="_blank" rel="noopener">전체 폴더</a>
-              <a class="link-btn admin-link" href="https://docs.google.com/forms/d/1K7p6KjNnH6hWOjeIt3btB5QnIuBfGrW_m9eXsar6It0/edit" target="_blank" rel="noopener">평가표 폼 편집</a>
-              <a class="link-btn admin-link" href="https://docs.google.com/forms/d/1r-wgiaIMDZ-m5hqzjZ1hV6E3QsoZxaHL6-BoEgVJXzE/edit" target="_blank" rel="noopener">위촉승낙서 폼 편집</a>
+              <a class="link-btn admin-link" href="https://drive.google.com/drive/folders/1d3UBbd-DSMSR7jwbuEcMraQroufZ7-5F" target="_blank" rel="noopener">제출함 확인</a>
+              <a class="link-btn admin-link" href="https://drive.google.com/drive/folders/18o1tGKrdsCKng_2ATV4NbTavCVnfSYoJ" target="_blank" rel="noopener">양식 폴더</a>
+              <a class="link-btn admin-link" href="https://drive.google.com/drive/folders/1-scpQOrbjkbKUwkU-zDqI2-9McSZnomK" target="_blank" rel="noopener">전체 폴더</a>
+              <button type="button" class="link-btn admin-link" onclick="document.getElementById('signatureNavBtn').click()">전자서명용 양식 만들기</button>
             </div>
           </div>
         </div>
@@ -909,7 +899,7 @@
     }
     window.__currentProfileKey = currentProfileKey;
 
-    switchPanel('panel-pres');
+    switchPanel(expected.role === 'admin' ? 'panel-admin' : 'panel-eval');
     showScreen('content');
     window.preparationLogin?.(id, pw);
   });
@@ -945,6 +935,7 @@
 
   // ---------------- 사이드바 패널 전환 ----------------
   function switchPanel(panelId) {
+    if (panelId === 'panel-pres') panelId = 'panel-admin';
     if (['panel-admin','panel-preparation','panel-presenters','panel-plan','panel-appointment','panel-signature'].includes(panelId) && activeRole !== 'admin') return;
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById(panelId).classList.add('active');
