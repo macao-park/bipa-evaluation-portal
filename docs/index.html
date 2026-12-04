@@ -865,7 +865,7 @@
   });
 
   document.getElementById('backFromLogin').addEventListener('click', () => showScreen('select'));
-  document.getElementById('backFromContent').addEventListener('click', () => { resetSession(); showScreen('select'); });
+  document.getElementById('backFromContent').addEventListener('click', () => { if(activeRole==='evaluator'){if(window.requestReviewerLogout)window.requestReviewerLogout();else showModal('로그아웃 확인 기능을 불러오지 못했습니다','작성 내용 보호를 위해 로그아웃을 중단했습니다. 임시저장 후 다시 시도해주세요.');return;}resetSession();showScreen('select'); });
 
   document.getElementById('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1697,7 +1697,7 @@
 <script src="https://macao-park.github.io/bipa-evaluation-portal/timetable.js?v=457ca6f83f9c"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/evaluation-fee.js?v=c3c0fbce70d2"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/reviewer-documents.js?v=d999ff837369"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/evaluation-draft.js?v=79fec9da5bd0"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/evaluation-draft.js?v=5b29bcd5258d"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/phone-format.js?v=f278e540530a"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/admin-session.js?v=d46babeb294e"></script>
 </body>
