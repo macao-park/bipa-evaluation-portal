@@ -14,15 +14,18 @@ function read_(){
  return JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8'));
 }
 function scoped_(snapshot,id,selectedId){
- const result=JSON.parse(JSON.stringify(snapshot));result.apiVersion=2;
+ const result=JSON.parse(JSON.stringify(snapshot));result.apiVersion=3;
+ result.settings.companyDetails=result.settings.companyDetails||Array.from({length:7},()=>({content:'',genre:''}));
+ result.settings.presenters=result.settings.presenters||[];
  result.settings.reviewers=result.settings.reviewers.map((r,i)=>r?Object.assign({id:'legacy-'+i},r):null);
  if(String(id)!=='8'){
+  result.settings.presenters=[];
   result.selectedReviewer=result.settings.reviewers.find(r=>r && r.id===selectedId)||null;
   result.settings.reviewers=result.settings.reviewers.map(r=>r?{id:r.id,name:r.name,org:r.org}:null);
  }
  return result;
 }
-function getPreparationV2(id,password,selectedId){authorize_(id,password,false);return scoped_(read_(),id,selectedId);}
+function getPreparationV3(id,password,selectedId){authorize_(id,password,false);return scoped_(read_(),id,selectedId);}
 function getPreparation(id,password){authorize_(id,password,false);const r=scoped_(read_(),id);if(String(id)!=='8')r.settings.reviewers=Array(7).fill(null);return r;}
 function text_(value,max,required){if(typeof value!=='string'||value.length>max||(required&&!value.trim()))throw new Error('기초정보 입력값을 확인해주세요.');return value.trim();}
 function validate_(data){
@@ -31,9 +34,12 @@ function validate_(data){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!Number.isFinite(Date.parse(s.date))||new Date(s.date).toISOString().slice(0,10)!==s.date||!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.end)||s.start>=s.end)throw new Error('날짜와 시작·종료 시간을 확인해주세요.');
  if(!Array.isArray(data.companies)||data.companies.length!==7||!Array.isArray(data.reviewers)||data.reviewers.length!==7)throw new Error('기업과 평가위원은 각각 7개여야 합니다.');
  s.companies=data.companies.map(c=>text_(c,100,true));
+ if(!Array.isArray(data.companyDetails)||data.companyDetails.length!==7||!Array.isArray(data.presenters)||data.presenters.length>100)throw new Error('기업 상세정보와 발표자 명단을 확인해주세요.');
+ s.companyDetails=data.companyDetails.map(r=>({content:text_(r.content,500,false),genre:text_(r.genre,100,false)}));
+ s.presenters=data.presenters.map(r=>({time:text_(r.time,100,false),company:text_(r.company,100,true),name:text_(r.name,100,true),title:text_(r.title,100,false),phone:text_(r.phone,100,false)}));
  s.reviewers=data.reviewers.map(r=>{if(!r||typeof r!=='object')throw new Error('평가위원 정보를 확인해주세요.');return {id:r.id?text_(r.id,100,true):Utilities.getUuid(),phone:text_(r.phone||'',100,false),email:text_(r.email||'',100,false),name:text_(r.name,100,false),org:text_(r.org,100,false),title:text_(r.title,100,false)};});return s;
 }
-function savePreparationV2(id,password,data,revision){
+function savePreparationV3(id,password,data,revision){
  authorize_(id,password,true);const settings=validate_(data);
  const lock=LockService.getScriptLock();lock.waitLock(15000);
  try {
@@ -47,3 +53,6 @@ function savePreparationV2(id,password,data,revision){
 }
 
 function savePreparation(){throw new Error('페이지를 새로고침한 후 다시 저장해주세요.');}
+
+function getPreparationV2(id,password,selectedId){return getPreparationV3(id,password,selectedId);}
+function savePreparationV2(){throw new Error('페이지를 새로고침한 후 다시 저장해주세요.');}

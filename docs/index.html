@@ -942,7 +942,7 @@
 
   // ---------------- 사이드바 패널 전환 ----------------
   function switchPanel(panelId) {
-    if (['panel-admin','panel-preparation'].includes(panelId) && activeRole !== 'admin') return;
+    if (['panel-admin','panel-preparation','panel-presenters'].includes(panelId) && activeRole !== 'admin') return;
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById(panelId).classList.add('active');
     document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === panelId));
@@ -1193,6 +1193,7 @@
   function loadCompany(i) {
     const d = companyData[i] || {};
     document.getElementById('s_company').value = window.preparationCompanies?.[i] || d.s_company || '기업' + (i + 1);
+    window.dispatchEvent(new Event('bipa:company'));
     document.getElementById('s_business').value = BUSINESS_NAME;
     EVAL_SCORE_IDS.forEach(id => { document.getElementById(id).value = d[id] !== undefined ? d[id] : ''; });
     document.getElementById('s_opinion').value = d.s_opinion || '';
@@ -1720,6 +1721,8 @@
   document.querySelectorAll('#calibPanel label').forEach(label => { if (label.nextElementSibling) label.htmlFor = label.nextElementSibling.id; });
 
 </script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/vendor/xlsx.full.min.js"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/excel-import.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-parser.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-import.js"></script>
