@@ -7,7 +7,7 @@
     const nodes=buttons(),known=new Map(nodes.map(b=>[b.dataset.panel,b]));
     for(const id of [...new Set([...order,...original])])if(known.has(id))nav.append(known.get(id));
   }
-  try{const order=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(order))arrange(order.filter(id=>typeof id==='string'));}catch(_){}
+  try{const order=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(order)){const restored=order.filter(id=>typeof id==='string');if(!restored.includes('panel-appointment')&&restored.includes('panel-plan'))restored.splice(restored.indexOf('panel-plan')+1,0,'panel-appointment');arrange(restored);}}catch(_){}
   const tools=document.createElement('div');tools.className='sidebar-order-tools';
   const toggle=document.createElement('button');toggle.type='button';toggle.className='sidebar-order-toggle';toggle.textContent='↕ 카테고리 순서';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','sidebarOrderEditor');
   const editor=document.createElement('div');editor.id='sidebarOrderEditor';editor.hidden=true;

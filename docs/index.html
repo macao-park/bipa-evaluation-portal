@@ -607,6 +607,7 @@
 .roster-table{border-collapse:collapse;min-width:850px;width:100%;font-size:14px}.roster-table th,.roster-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left}.roster-table input{min-width:90px}.roster-table select{padding:10px;font:inherit}.roster-actions{display:flex;gap:12px;margin-top:16px}.roster-actions button{width:auto}#rosterStatus{white-space:pre-line;font-size:14px}
 
 .sidebar-order-tools{flex:0 0 auto;font-size:12px}.sidebar-order-toggle{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);cursor:pointer}.sidebar-order-tools p{font-size:12px;white-space:normal;margin:8px 0}.sidebar-order-row{display:flex;align-items:center;gap:4px;margin:6px 0}.sidebar-order-row span{flex:1;min-width:0;overflow-wrap:anywhere}.sidebar-order-row button{min-width:30px;min-height:32px;border:1px solid var(--line);border-radius:6px;background:white;cursor:pointer}.sidebar-order-row button:disabled{opacity:.35;cursor:default}.sidebar-order-row button:focus-visible,.sidebar-order-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#sidebarOrderEditor{padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px}.sidebar-order-status{color:var(--ink-soft)}
+.appointment-card{border:1px solid var(--line);padding:18px;border-radius:12px;margin:16px 0}.appointment-card label{display:block;margin:12px 0}.appointment-card textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;font:inherit;line-height:1.7;resize:vertical}.appointment-card button:disabled{opacity:.5;cursor:default}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
@@ -944,7 +945,7 @@
 
   // ---------------- 사이드바 패널 전환 ----------------
   function switchPanel(panelId) {
-    if (['panel-admin','panel-preparation','panel-presenters','panel-plan'].includes(panelId) && activeRole !== 'admin') return;
+    if (['panel-admin','panel-preparation','panel-presenters','panel-plan','panel-appointment'].includes(panelId) && activeRole !== 'admin') return;
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById(panelId).classList.add('active');
     document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === panelId));
@@ -1725,12 +1726,13 @@
 </script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/vendor/xlsx.full.min.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/excel-import.js"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js?v=1965deb70b2a"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-parser.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-import.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/plan-generator.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/plan-ui.js"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/sidebar-order.js"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/appointment-letter.js?v=92f7b4a72525"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/sidebar-order.js?v=fcb43cef8b49"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/timetable.js?v=9715a99"></script>
 </body>
 </html>
