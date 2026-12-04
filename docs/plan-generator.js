@@ -29,7 +29,7 @@
     const count=reviewers.length,fee=nums.fee*count,travel=nums.travel*count*nums.trips,meal=nums.meal*(count+nums.staff),total=fee+travel+meal,won=n=>n.toLocaleString('ko-KR');
     h(2,`3. 추정 소요예산 : ${won(total)}원`);p('가. 예산항목');p('1) '+o.budget1);p('2) '+o.budget2);p('나. 세부내역');
     table(['구분','금액(원)','세부내역'],[['운영비 / 일반수용비',won(fee+travel),`평가수당: ${won(nums.fee)}원 × ${count}명 = ${won(fee)}원\n교통비: ${won(nums.travel)}원 × ${count}명 × ${nums.trips}회 = ${won(travel)}원`],['업무추진비 / 사업추진비',won(meal),`회의비: ${won(nums.meal)}원 × ${count+nums.staff}명(위원 ${count}명 + 운영 ${nums.staff}명) = ${won(meal)}원`],['합계',won(total),'']]);
-    return {title:name+' 계획',blocks,warnings:[...new Set(warnings)],total};
+    return {title:name+' 계획',blocks,warnings:[...new Set(warnings)],total,source:{settings:s,options:o}};
   }
   const style='body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;max-width:190mm;margin:20px auto;line-height:1.65;color:#111;background:white}h1{text-align:center;font-size:22px}h2{font-size:18px;margin-top:26px;break-after:avoid}p{white-space:pre-wrap}table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0;table-layout:fixed}th,td{border:1px solid #555;padding:7px;white-space:pre-wrap;overflow-wrap:anywhere}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}@page{size:A4;margin:18mm}@media print{body{margin:0;max-width:none}.print-controls{display:none}}';
   function body(plan){return plan.blocks.map(b=>b.type==='table'?'<table><thead><tr>'+b.heads.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+b.rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':`<${b.type}>${esc(b.text)}</${b.type}>`).join('');}

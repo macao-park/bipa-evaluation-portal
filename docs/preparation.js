@@ -13,13 +13,12 @@
     $('prepReviewers').append(row);
     const label=document.createElement('label');label.textContent='기업 '+(i+1);const input=document.createElement('input');input.id='prepCompany'+i;input.maxLength=100;input.required=true;label.append(input);const group=document.createElement('div');group.className='prep-full prep-grid';group.append(label);for(const key of ['content','genre']){const field=$(`prepCompany${i}_${key}`);if(field)group.append(field.parentElement);}$('prepCompanies').append(group);
   }
-  const identity=$('profileNameInput');identity.autocomplete='off';$('profileOrgInput').readOnly=true;
+  const identity=$('profileNameInput');identity.autocomplete='off';$('profileOrgInput').readOnly=true;$('profileOrgInput').hidden=true;$('profileOrgInput').before(identity);
   $('profileSaveBtn').textContent='본인 확인';
   const identityStatus=document.createElement('p');identityStatus.id='reviewerLookupStatus';identityStatus.setAttribute('role','status');$('profileBanner').append(identityStatus);
-  function clearIdentity(){window.__evalProfile={org:'',name:''};applyEvalProfile();for(const id of ['c_title','c_phone','c_email','profileOrgInput'])$(id).value='';}
+  function clearIdentity(){$('profileOrgInput').hidden=true;window.__evalProfile={org:'',name:''};applyEvalProfile();for(const id of ['c_title','c_phone','c_email','profileOrgInput'])$(id).value='';}
   let identityTimer;
   function lookup(){if(loading||identityLocked||credentials?.id==='8')return;selectedName=identity.value.trim();clearIdentity();if(selectedName)refresh().catch(()=>{});}
-  identity.addEventListener('input',()=>{clearTimeout(identityTimer);identityTimer=setTimeout(lookup,600);});
   identity.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(identityTimer);lookup();}});
   $('profileSaveBtn').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();clearTimeout(identityTimer);lookup();},true);
   function formFill() {
@@ -72,8 +71,8 @@
     if(credentials?.id!=='8') {
       const profile=snapshot.selectedReviewer;
       if(!profile){clearIdentity();identityLocked=false;}
-      else {identityLocked=true;window.__evalProfile={org:[profile.org,profile.title].filter(Boolean).join(' / '),name:profile.name};applyEvalProfile();$('c_org').value=profile.org||'';$('c_title').value=profile.title||'';$('profileOrgInput').value=window.__evalProfile.org;identity.value=profile.name;}
-      identityStatus.textContent=profile?'본인 소속·직위가 서류에 반영되었습니다. 이름 변경은 로그아웃 후 진행해주세요.':selectedName?'등록된 정보를 확인할 수 없습니다. 성명을 확인하거나 관리자에게 문의해주세요.':'본인 성명을 입력하면 소속·직위를 확인합니다. 다른 위원 명단은 표시하지 않습니다.';
+      else {identityLocked=true;$('profileOrgInput').hidden=false;window.__evalProfile={org:[profile.org,profile.title].filter(Boolean).join(' / '),name:profile.name};applyEvalProfile();$('c_org').value=profile.org||'';$('c_title').value=profile.title||'';$('profileOrgInput').value=window.__evalProfile.org;identity.value=profile.name;}
+      identityStatus.textContent=profile?'본인 소속·직위가 서류에 반영되었습니다. 이름 변경은 로그아웃 후 진행해주세요.':selectedName?'등록된 정보를 확인할 수 없습니다. 성명을 확인하거나 관리자에게 문의해주세요.':'본인 성명을 입력하고 본인확인을 눌러주세요. 다른 위원 명단은 표시하지 않습니다.';
 
     }
     document.querySelectorAll('.doc-wrap').forEach(fitScreenFields);
@@ -94,10 +93,10 @@
       if(current===epoch){connectionError=e.message;$('prepConnection').textContent='기초정보 연결 실패: '+connectionError;$('prepStatus').textContent=connectionError;identityStatus.textContent=connectionError;}
       throw e;
     }
-    finally {loading=false;identity.disabled=identityLocked;}
+    finally {loading=false;identity.disabled=identityLocked;$('profileSaveBtn').disabled=identityLocked;}
   }
   window.preparationLogin=(id,password)=>{
-    epoch++;connectionError='';$('prepStatus').textContent='';selectedName='';identityLocked=false;identityStatus.textContent='';identity.value='';identity.disabled=false;clearTimeout(identityTimer);clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');window.planLogin?.(id==='8'?'admin':'reviewer');window.appointmentLogin?.(id==='8'?'admin':'reviewer');window.signatureLogin?.(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();restore();window.dispatchEvent(new Event('bipa:admin-login'));
+    epoch++;connectionError='';$('prepStatus').textContent='';selectedName='';identityLocked=false;identityStatus.textContent='';identity.value='';identity.disabled=false;$('profileSaveBtn').disabled=false;clearTimeout(identityTimer);clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');window.planLogin?.(id==='8'?'admin':'reviewer');window.appointmentLogin?.(id==='8'?'admin':'reviewer');window.signatureLogin?.(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();restore();window.dispatchEvent(new Event('bipa:admin-login'));
     $('prepSave').disabled=!connected();$('prepReload').disabled=!connected();
     if(connected())refresh().catch(()=>{});
     else {connectionError='이 브라우저에는 자동 저장됩니다. 다른 PC와 Drive 동기화하려면 상단의 Google 연결 자료실 열기로 접속해주세요.';$('prepConnection').textContent=connectionError;$('prepStatus').textContent=connectionError;}
