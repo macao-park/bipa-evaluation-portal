@@ -41,8 +41,10 @@ vm.createContext(backend);vm.runInContext(fs.readFileSync(require('path').join(_
  w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/preparation.js'),'utf8'));
  w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/plan-generator.js'),'utf8'));
  w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/plan-ui.js'),'utf8'));
+ w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/timetable.js'),'utf8'));
  const login=id=>{w.eval(`openLogin('${id}')`);$('idInput').value=id;$('pwInput').value=id;$('loginForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));};
  login('8');await tick();assert.equal($('preparationNavBtn').style.display,'block');w.eval("switchPanel('panel-preparation')");assert($('panel-preparation').classList.contains('active'));
+ assert($('timetablePreview').textContent.includes('기업1'));$('timetable_talk').value='20';$('timetable_talk').dispatchEvent(new w.Event('input',{bubbles:true}));assert.equal(w.preparationPlanData().dirty,false);assert($('timetableStatus').textContent.includes('총 260분'));$('timetable_breakAfter').value='7';$('timetable_breakAfter').dispatchEvent(new w.Event('input',{bubbles:true}));assert($('timetableDownload').disabled);$('timetable_breakAfter').value='3';$('timetable_talk').value='15';$('timetable_talk').dispatchEvent(new w.Event('input',{bubbles:true}));
  const input=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new w.Event('input',{bubbles:true}));};
  input('prepName','새 평가명 <안전>');input('prepDate','2026-12-20');input('prepStart','09:00');input('prepEnd','12:00');input('prepVenue','부산 평가장');input('prepReviewer0_name','김평가');input('prepReviewer0_org','검증기관');input('prepReviewer0_title','연구원');input('prepCompany0','새 기업');input('prepCompany0_content','새 콘텐츠');input('prepCompany0_genre','애니메이션');input('prepReviewer0_phone','010-0000-0000');input('prepReviewer0_email','reviewer@example.test');
  $('preparationForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await tick();

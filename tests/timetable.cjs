@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),T=require('../docs/timetable.js'),X=require('../docs/vendor/xlsx.full.min.js');
+const settings={name:'시험 평가',date:'2026-11-11',start:'13:00',end:'17:45',venue:'시험장',companies:Array.from({length:7},(_,i)=>'주식회사 시험'+i),companyDetails:[{content:'작품'}],presenters:[{company:'시험0',name:'발표자',title:'대표',phone:'PRIVATE'}]};
+const options={talk:15,questions:15,count:7,breakAfter:3,breakMinutes:15,orientation:60};
+const p=T.build(settings,options);assert.equal(T.clock(p.end),'17:45');assert.equal(p.total,285);assert.equal(p.rows[4].kind,'휴식');assert.equal(T.clock(p.rows[4].start),'15:30');assert.equal(T.clock(p.rows[5].start),'15:45');assert.equal(p.rows[1].presenter,'발표자 / 대표');assert.equal(T.clock(p.rows[1].questionsStart),'14:15');
+const noRest=T.build(settings,{...options,orientation:0,breakMinutes:0});assert.equal(noRest.rows.length,7);assert.equal(T.clock(noRest.end),'16:30');assert.equal(T.build(settings,{...options,count:1,breakMinutes:0}).rows.length,2);
+for(const bad of [{count:0},{talk:-1},{talk:1.5},{talk:' '},{talk:0,questions:0},{breakAfter:7},{count:1}])assert.throws(()=>T.build(settings,{...options,...bad}));
+assert.throws(()=>T.build({...settings,start:'23:00'},options),/자정/);assert.throws(()=>T.build({...settings,start:''},options),/시작/);
+assert(T.build(settings,{...options,count:8}).warnings.some(w=>w.includes('명단')));
+const book=T.workbook(settings,p,X),bytes=X.write(book,{type:'array',bookType:'xlsx'}),round=X.read(bytes,{type:'array'}),ws=round.Sheets['평가 타임테이블'];assert.equal(ws.C8.v,13/24);assert.equal(ws.C8.w,'13:00');assert.equal(ws.D16.w,'17:45');assert.equal(ws.I9.w,'14:00');assert.equal(ws.K9.w,'14:15');assert.equal(ws.H9.v,'발표자 / 대표');assert(!JSON.stringify(ws).includes('PRIVATE'));
+console.log('PASS: timetable totals, break placement, orientation, presenter matching, invalid inputs, midnight guard and XLSX time round-trip');
