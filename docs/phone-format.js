@@ -1,0 +1,6 @@
+(() => {
+  function format(value){const n=value.replace(/\D/g,'').slice(0,12);if(n.length<=3)return n;if(n.startsWith('02')){if(n.length<=5)return n.slice(0,2)+'-'+n.slice(2);const mid=n.length>=10?4:3;return [n.slice(0,2),n.slice(2,2+mid),n.slice(2+mid,10)].filter(Boolean).join('-');}if(n.startsWith('050')&&n.length===12)return [n.slice(0,4),n.slice(4,8),n.slice(8)].join('-');if(/^(15|16|18)/.test(n)&&n.length===8)return n.slice(0,4)+'-'+n.slice(4);if(n.length<=7)return n.slice(0,3)+'-'+n.slice(3);const mid=n.length>=11?4:3;return [n.slice(0,3),n.slice(3,3+mid),n.slice(3+mid,11)].filter(Boolean).join('-');}
+  const selector='#c_phone,input[id^="prepReviewer"][id$="_phone"]';
+  document.querySelectorAll(selector).forEach(input=>{input.inputMode='tel';input.autocomplete='off';});
+  document.addEventListener('input',event=>{const input=event.target;if(!input.matches?.(selector)||event.isComposing)return;const old=input.value,pos=input.selectionStart??old.length,digits=old.slice(0,pos).replace(/\D/g,'').length,value=format(old);if(value===old)return;input.value=value;let caret=0,seen=0;while(caret<value.length&&seen<digits){if(/\d/.test(value[caret]))seen++;caret++;}input.setSelectionRange(caret,caret);},true);
+})();
