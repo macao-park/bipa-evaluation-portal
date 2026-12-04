@@ -23,6 +23,18 @@
     for(const k of ['name','date','start','end','venue']) $('prep'+k[0].toUpperCase()+k.slice(1)).value=settings[k];
     for(let i=0;i<7;i++) { $(`prepReviewer${i}_name`).dataset.reviewerId=settings.reviewers[i]?.id||''; $('prepCompany'+i).value=settings.companies[i];for(const k of ['name','org','title','phone','email']) $(`prepReviewer${i}_${k}`).value=settings.reviewers[i]?.[k]||''; }
   }
+  const cacheKey='bipa.preparation.admin.v1';
+  const localStatus=document.createElement('p');localStatus.id='prepLocalStatus';localStatus.className='prep-full';localStatus.setAttribute('role','status');$('prepStatus').before(localStatus);
+  function collect(){
+    const next={};for(const k of ['name','date','start','end','venue'])next[k]=$('prep'+k[0].toUpperCase()+k.slice(1)).value.trim();
+    next.companies=Array.from({length:7},(_,i)=>$('prepCompany'+i).value.trim());
+    next.reviewers=Array.from({length:7},(_,i)=>({id:$(`prepReviewer${i}_name`).dataset.reviewerId||'',...Object.fromEntries(['name','org','title','phone','email'].map(k=>[k,$(`prepReviewer${i}_${k}`).value.trim()]))}));
+    Object.assign(next,window.preparationExtras?.collect()||{});return next;
+  }
+  function cache(){if(credentials?.id!=='8')return;try{localStorage.setItem(cacheKey,JSON.stringify({version:1,settings:collect(),revision,dirty}));localStatus.textContent=dirty?'이 브라우저에 자동 저장됨 · 다른 PC 공유는 저장 및 동기화를 눌러주세요.':'Drive 정보와 브라우저 보관본이 저장되었습니다.';}catch(e){localStatus.textContent='브라우저 자동 저장이 차단되었습니다. 저장 및 동기화로 Drive에 보관해주세요.';}}
+  function restore(){if(credentials?.id!=='8')return;try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved?.version!==1||!saved.settings||!Array.isArray(saved.settings.companies)||saved.settings.companies.length!==7||!Array.isArray(saved.settings.reviewers)||saved.settings.reviewers.length!==7||!['name','date','start','end','venue'].every(k=>typeof saved.settings[k]==='string'))return;
+    settings=saved.settings;dirty=Boolean(saved.dirty);revision=dirty&&Number.isInteger(saved.revision)?saved.revision:0;formFill();localStatus.textContent=dirty?'저장 전 작성 내용을 이 브라우저에서 복원했습니다.':'이전에 보관한 기본정보를 복원했습니다.';
+  }catch(e){localStatus.textContent='브라우저 보관본을 읽지 못했습니다. Drive에서 최신 정보를 불러와주세요.';}}
   const deploymentHelp='현재 Apps Script 배포에 새 저장 기능(V3)이 없습니다. 최신 Code.gs로 교체하고 저장 → 배포 → 배포 관리 → 수정(연필) → 새 버전 → 배포 후 이 페이지를 새로고침해주세요. 코드 저장만으로는 적용되지 않습니다.';
   function rpc(method,...args) {
     return new Promise((resolve,reject)=>{
@@ -63,7 +75,7 @@
       if(profile) {window.__evalProfile={org:profile.org,name:profile.name};applyEvalProfile();for(const key of ['title','phone','email'])$('c_'+key).value=profile[key]||'';$('profileOrgInput').value=profile.org;$('profileNameInput').value=profile.name;}
     }
     document.querySelectorAll('.doc-wrap').forEach(fitScreenFields);
-    if(!dirty)formFill();
+    if(!dirty){formFill();cache();}
     window.dispatchEvent(new Event('bipa:preparation'));
   }
   async function refresh(force=false) {
@@ -83,26 +95,23 @@
     finally {loading=false;identity.disabled=identityLocked;}
   }
   window.preparationLogin=(id,password)=>{
-    epoch++;connectionError='';$('prepStatus').textContent='';selectedId='';identityLocked=false;identityStatus.textContent='';clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');window.planLogin?.(id==='8'?'admin':'reviewer');window.appointmentLogin?.(id==='8'?'admin':'reviewer');window.signatureLogin?.(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();
+    epoch++;connectionError='';$('prepStatus').textContent='';selectedId='';identityLocked=false;identityStatus.textContent='';clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');window.planLogin?.(id==='8'?'admin':'reviewer');window.appointmentLogin?.(id==='8'?'admin':'reviewer');window.signatureLogin?.(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();restore();window.dispatchEvent(new Event('bipa:admin-login'));
     $('prepSave').disabled=!connected();$('prepReload').disabled=!connected();
     if(connected())refresh().catch(()=>{});
-    else {connectionError='GitHub 미리보기에서는 저장할 수 없습니다. 상단의 Google 연결 자료실 열기로 접속해주세요.';$('prepConnection').textContent=connectionError;$('prepStatus').textContent=connectionError;}
+    else {connectionError='이 브라우저에는 자동 저장됩니다. 다른 PC와 Drive 동기화하려면 상단의 Google 연결 자료실 열기로 접속해주세요.';$('prepConnection').textContent=connectionError;$('prepStatus').textContent=connectionError;}
   };
-  window.preparationLogout=()=>{window.dispatchEvent(new Event('bipa:logout'));epoch++;credentials=null;selectedId='';identity.replaceChildren();revision=0;dirty=false;settings.reviewers=Array(7).fill(null);settings.presenters=[];formFill();};
+  window.preparationLogout=()=>{window.dispatchEvent(new Event('bipa:logout'));epoch++;credentials=null;selectedId='';identity.replaceChildren();revision=0;dirty=false;settings.reviewers=Array(7).fill(null);settings.presenters=[];formFill();localStatus.textContent='';};
   window.preparationBeforePDF=async()=>{
     if(connected()) { if(loading||saving)throw new Error('기초정보 동기화가 끝난 뒤 다시 시도해주세요.');await refresh();if(!revision)throw new Error('기초정보를 먼저 불러와주세요.');if(credentials?.id!=='8'&&!selectedId)throw new Error('본인 이름을 먼저 선택해주세요.'); }
   };
-  $('preparationForm').addEventListener('input',()=>{dirty=true;});
+  $('preparationForm').addEventListener('input',()=>{dirty=true;cache();});
   $('prepReload').addEventListener('click',()=>{if(dirty&&!confirm('작성 중인 내용을 최신 저장 정보로 바꾸시겠습니까?'))return;refresh(true).catch(()=>{});});
   $('preparationForm').addEventListener('submit',async e=>{
     e.preventDefault();if(activeRole!=='admin'||credentials?.id!=='8'||saving)return;
     if(loading){$('prepStatus').textContent='최신 정보를 불러오는 중입니다. 잠시 후 저장해주세요.';return;}
     if(!revision){$('prepStatus').textContent=connectionError||'서버 연결이 아직 완료되지 않았습니다. 평가준비의 최신 정보 불러오기를 누르고 연결 상태를 확인해주세요.';return;}
-    const next={};for(const k of ['name','date','start','end','venue'])next[k]=$('prep'+k[0].toUpperCase()+k.slice(1)).value.trim();
+    const next=collect();
     if(next.start>=next.end){$('prepStatus').textContent='종료 시간을 시작 시간 이후로 입력해주세요.';return;}
-    next.companies=Array.from({length:7},(_,i)=>$('prepCompany'+i).value.trim());
-    next.reviewers=Array.from({length:7},(_,i)=>({id:$(`prepReviewer${i}_name`).dataset.reviewerId||'',...Object.fromEntries(['name','org','title','phone','email'].map(k=>[k,$(`prepReviewer${i}_${k}`).value.trim()]))}));
-    Object.assign(next,window.preparationExtras?.collect()||{});
     const current=epoch;saving=true;$('prepSave').disabled=true;
     // Freeze the submitted form so late responses cannot discard edits made during a save.
     const controls=[...$('preparationForm').elements];controls.forEach(el=>el.disabled=true);
