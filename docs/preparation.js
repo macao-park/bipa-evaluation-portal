@@ -68,7 +68,7 @@
     if(connected())refresh().catch(()=>{});
     else $('prepConnection').textContent='상단의 Google 연결 자료실 열기를 눌러 접속해주세요. 그곳에서 평가준비 저장과 다른 노트북 동기화를 사용할 수 있습니다.';
   };
-  window.preparationLogout=()=>{epoch++;credentials=null;revision=0;dirty=false;settings.reviewers=Array(7).fill(null);formFill();};
+  window.preparationLogout=()=>{window.dispatchEvent(new Event('bipa:logout'));epoch++;credentials=null;revision=0;dirty=false;settings.reviewers=Array(7).fill(null);formFill();};
   window.preparationBeforePDF=async()=>{
     if(connected()) { if(loading||saving)throw new Error('기초정보 동기화가 끝난 뒤 다시 시도해주세요.');await refresh();if(!revision)throw new Error('기초정보를 먼저 불러와주세요.'); }
   };

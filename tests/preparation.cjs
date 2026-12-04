@@ -51,5 +51,15 @@ vm.createContext(backend);vm.runInContext(fs.readFileSync(require('path').join(_
  const cfg=JSON.parse(stored).settings;cfg.date='2026-02-30';assert.throws(()=>backend.savePreparation('8','8',cfg,2),/날짜/);
  const cfg2=JSON.parse(stored).settings;cfg2.reviewers[0].name='변경위원';cfg2.venue='변경장소';backend.savePreparation('8','8',cfg2,2);
  input('s_1','12');await w.preparationBeforePDF();assert.equal($('s_sign').value,'변경위원');assert.equal($('s_1').value,'12');assert($('b_datetime').value.includes('변경장소'));
+ login('8');await tick();
+ w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/roster-import.js'),'utf8'));
+ $('prepReviewer6_name').value='유지위원';
+ const sample=[{sourceRow:'1',page:1,name:'표시없는위원',org:'기관',title:'교수',attendance:'참석',confirmed:false},{sourceRow:'2',page:1,name:'노란위원',org:'새기관',title:'연구원',attendance:'미호출',confirmed:true},{sourceRow:'3',page:1,name:'노란위원둘',org:'기관둘',title:'교수',attendance:'',confirmed:true}];
+ const before=stored;w.BipaRosterImport.preview(sample);
+ const selections=[...d.querySelectorAll('#rosterRows select')];assert.equal(selections.length,2);assert.equal(selections[0].value,'1');assert.equal(selections[1].value,'2');
+ selections[1].value='1';$('rosterApply').click();assert($('rosterStatus').textContent.includes('두 명'));
+ selections[1].value='2';$('rosterApply').click();assert.equal($('prepReviewer0_name').value,'노란위원');assert.equal($('prepReviewer6_name').value,'유지위원');assert.equal(stored,before);
+ $('rosterCancel').click();assert($('rosterPreview').hidden);assert.equal(d.querySelectorAll('#rosterRows tr').length,0);
+ w.BipaRosterImport.preview(sample);login('1');await tick();assert($('rosterPreview').hidden);assert.equal(d.querySelectorAll('#rosterRows tr').length,0);
  assert.equal(errors.length,0,errors.join('\n'));dom.window.close();console.log('PASS: admin-only tab, Drive save/load, cross-client refresh, metadata/date/venue/reviewer/company synchronization, score preservation, revision conflict, validation and scoped data');
 })().catch(e=>{console.error(e);process.exit(1)});
