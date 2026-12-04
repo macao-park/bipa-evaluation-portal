@@ -16,9 +16,10 @@
   root.BipaAppointment={generate};if(typeof module!=='undefined')module.exports=root.BipaAppointment;if(typeof document==='undefined')return;
   const $=id=>document.getElementById(id);let session=0;
   const nav=document.createElement('button');nav.id='appointmentNavBtn';nav.className='side-btn';nav.dataset.panel='panel-appointment';nav.textContent='위촉공문';nav.style.display='none';$('planNavBtn').after(nav);
-  const panel=document.createElement('div');panel.id='panel-appointment';panel.className='panel';panel.innerHTML='<div class="cat"><h3>평가위원별 위촉공문</h3><p>평가준비의 평가명·일시·장소와 평가위원 소속·성명·직위로 개별 공문을 생성합니다. 장소는 평가준비에 주소와 층·호실까지 입력해주세요.</p><label>평가수당(원, 세전) <input id="appointmentFee" type="number" min="0" step="1000" value="400000"></label><p class="desc">평가수당은 평가계획안의 위원 1인 평가수당과 연동됩니다. 새로고침하면 기본값 400,000원으로 초기화됩니다.</p><p id="appointmentState" role="status"></p><div id="appointmentLetters"></div></div>';$('panel-plan').after(panel);
+  const panel=document.createElement('div');panel.id='panel-appointment';panel.className='panel';panel.innerHTML='<div class="cat"><h3>평가위원별 위촉공문</h3><p>평가준비의 평가명·일시·장소와 평가위원 소속·성명·직위로 개별 공문을 생성합니다. 장소는 평가준비에 주소와 층·호실까지 입력해주세요.</p><label>평가수당(원, 세전) <input id="appointmentFee" type="number" min="0" step="1000" value="400000"></label><p class="desc">평가수당은 평가계획안의 위원 1인 평가수당과 연동됩니다. 평가 시간으로 자동 산정하며 직접 수정할 수 있습니다.</p><p id="appointmentState" role="status"></p><div id="appointmentLetters"></div></div>';$('panel-plan').after(panel);
   function render(){
     if(activeRole!=='admin')return;
+    window.BipaFeeUI?.refresh();
     const data=window.preparationPlanData();const fee=$('plan_fee')?.value??$('appointmentFee').value;$('appointmentFee').value=fee;
     const letters=generate(data.settings,fee);$('appointmentState').textContent=!letters.length?'평가준비에서 평가위원 명단을 입력하거나 PDF 명단을 적용해주세요.':`${letters.length}명의 공문을 생성했습니다. `+(data.dirty||!data.revision?'현재 입력 중인 기초정보 기준입니다.':'불러온 기초정보 기준입니다.');
     $('appointmentLetters').replaceChildren();
@@ -35,8 +36,8 @@
     }
   }
   nav.addEventListener('click',()=>{if(activeRole!=='admin')return;switchPanel('panel-appointment');render();});
-  $('appointmentFee').addEventListener('input',()=>{if($('plan_fee')){$('plan_fee').value=$('appointmentFee').value;$('plan_fee').dispatchEvent(new Event('input',{bubbles:true}));}render();});
-  const update=()=>{if(panel.classList.contains('active'))render();};$('preparationForm').addEventListener('input',update);$('planOptions')?.addEventListener('input',update);window.addEventListener('bipa:preparation',update);
+
+  const update=()=>{if(panel.classList.contains('active'))render();};$('preparationForm').addEventListener('input',update);$('planOptions')?.addEventListener('input',update);window.addEventListener('bipa:preparation',update);window.addEventListener('bipa:fee',update);
   window.appointmentLogin=role=>{nav.style.display=role==='admin'?'block':'none';};
   window.addEventListener('bipa:logout',()=>{session++;nav.style.display='none';$('appointmentLetters').replaceChildren();$('appointmentState').textContent='';$('appointmentFee').value='400000';});
 })(typeof globalThis!=='undefined'?globalThis:this);

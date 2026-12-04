@@ -24,7 +24,7 @@
     const schedule=presenters.map(r=>{const matches=companies.filter(c=>normalize(c.name)===normalize(r.company));return [r.time,matches.length===1?matches[0].name:r.company,[r.name,r.title].filter(Boolean).join(' / ')];});
     for(const text of [o.orientation,o.breakTime])if(text.trim()){const parts=text.split('|').map(v=>v.trim());if(parts.length!==2)warnings.push('추가 일정은 시간 | 내용 형식으로 입력해주세요.');schedule.push([parts[0]||'',parts[1]||'','']);}
     schedule.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));table(['발표시간','기업명 / 내용','발표자 / 직함'],schedule);
-    const nums={};for(const k of ['fee','travel','trips','meal','staff']){nums[k]=Number(o[k]);if(!Number.isSafeInteger(nums[k])||nums[k]<0){warnings.push('예산 입력값 확인: '+k);nums[k]=0;}}
+    const nums={};for(const k of ['fee','travel','trips','meal','staff']){nums[k]=Number(o[k]);if(String(o[k]).trim()===''||!Number.isSafeInteger(nums[k])||nums[k]<0){warnings.push('예산 입력값 확인: '+k);nums[k]=0;}}
     const count=reviewers.length,fee=nums.fee*count,travel=nums.travel*count*nums.trips,meal=nums.meal*(count+nums.staff),total=fee+travel+meal,won=n=>n.toLocaleString('ko-KR');
     h(2,`3. 추정 소요예산 : ${won(total)}원`);p('가. 예산항목');p('1) '+o.budget1);p('2) '+o.budget2);p('나. 세부내역');
     table(['구분','금액(원)','세부내역'],[['운영비 / 일반수용비',won(fee+travel),`평가수당: ${won(nums.fee)}원 × ${count}명 = ${won(fee)}원\n교통비: ${won(nums.travel)}원 × ${count}명 × ${nums.trips}회 = ${won(travel)}원`],['업무추진비 / 사업추진비',won(meal),`회의비: ${won(nums.meal)}원 × ${count+nums.staff}명(위원 ${count}명 + 운영 ${nums.staff}명) = ${won(meal)}원`],['합계',won(total),'']]);

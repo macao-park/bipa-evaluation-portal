@@ -2,7 +2,7 @@
   "name": "bipa-evaluation-portal",
   "private": true,
   "scripts": {
-    "test": "node tests/roster-parser.cjs && node tests/preparation.cjs && node tests/excel-parser.cjs && node tests/plan-generator.cjs && node tests/timetable.cjs && node tests/appointment-letter.cjs"
+    "test": "node tests/roster-parser.cjs && node tests/preparation.cjs && node tests/excel-parser.cjs && node tests/plan-generator.cjs && node tests/timetable.cjs && node tests/appointment-letter.cjs && node tests/evaluation-fee.cjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

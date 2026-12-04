@@ -7,6 +7,7 @@
   let plan=null,timer;
   function render(){
     if(activeRole!=='admin')return null;
+    window.BipaFeeUI?.refresh();
     const s=window.preparationPlanData();const options=Object.fromEntries(Object.keys(BipaPlan.defaults).map(k=>[k,$('plan_'+k).value]));plan=BipaPlan.build(s.settings,options);
     $('planState').textContent=s.dirty?'현재 입력 중인 정보로 생성했습니다. Drive 저장 전의 초안입니다.':s.revision?'불러온 기초정보 기준으로 생성했습니다.':'기초정보 서버 연결 전입니다. 현재 화면에 입력한 값으로 초안을 생성합니다.';
     $('planWarnings').textContent=plan.warnings.length?'확인할 항목\n'+plan.warnings.map(w=>'• '+w).join('\n'):'기업·발표자·평가위원 정보와 예산을 반영했습니다. 최종 내용을 검토해주세요.';
@@ -14,7 +15,7 @@
   }
   function queue(){clearTimeout(timer);timer=setTimeout(()=>{if(panel.classList.contains('active'))render();},200);}
   nav.addEventListener('click',()=>{if(activeRole!=='admin')return;switchPanel('panel-plan');render();});
-  $('planOptions').addEventListener('input',queue);$('preparationForm').addEventListener('input',queue);window.addEventListener('bipa:preparation',queue);$('planRefresh').addEventListener('click',render);
+  $('planOptions').addEventListener('input',queue);$('preparationForm').addEventListener('input',queue);window.addEventListener('bipa:preparation',queue);window.addEventListener('bipa:fee',queue);$('planRefresh').addEventListener('click',render);
   function ready(){if(activeRole!=='admin')return null;const p=render();if(p.warnings.length&&!confirm('확인이 필요한 항목이 있습니다. 미리보기의 내용을 확인하셨나요? 초안으로 계속 생성하려면 확인을 눌러주세요.'))return null;return p;}
   $('planDocx').addEventListener('click',()=>{const p=ready();if(!p)return;try{const bytes=BipaPlan.docx(p,XLSX.CFB),url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));const a=document.createElement('a');a.href=url;a.download=p.title.replace(/[\\/:*?"<>|]/g,'_')+'.docx';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}catch(e){$('planWarnings').textContent='문서 생성 실패: '+e.message;}});
   $('planPrint').addEventListener('click',()=>{const p=ready();if(!p)return;const tab=window.open('','_blank');if(!tab){$('planWarnings').textContent='인쇄 창이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러주세요.';return;}tab.opener=null;tab.document.open();tab.document.write(BipaPlan.html(p));tab.document.close();const controls=tab.document.createElement('div');controls.className='print-controls';const button=tab.document.createElement('button');button.textContent='인쇄 / PDF로 저장';button.onclick=()=>tab.print();controls.append(button);tab.document.body.prepend(controls);tab.focus();});
