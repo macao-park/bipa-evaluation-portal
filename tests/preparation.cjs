@@ -93,6 +93,11 @@ vm.createContext(backend);vm.runInContext(fs.readFileSync(require('path').join(_
  assert($('prepStatus').textContent.includes('V3'));assert($('presenterSaveStatus').textContent.includes('새 버전'));
  input('prepVenue','오류 중 유지할 입력');$('preparationForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await tick();assert($('prepStatus').textContent.includes('코드 저장만'));assert.equal($('prepVenue').value,'오류 중 유지할 입력');assert.equal(stored,beforeFailure);
  w.google.script.run=normalRun;login('8');await tick();assert(!$('prepStatus').textContent.includes('V3'));
+ // Export must work even when sandboxed native confirm dialogs return false.
+ w.confirm=()=>false;let downloaded='';const oldClick=w.HTMLAnchorElement.prototype.click;
+ w.HTMLAnchorElement.prototype.click=function(){downloaded=this.download;};$('planDocx').click();assert(downloaded.endsWith('.docx'));w.HTMLAnchorElement.prototype.click=oldClick;
+ const printDom=new JSDOM('<html><body></body></html>');let printed=0;const oldOpen=w.open;
+ w.open=()=>({document:printDom.window.document,focus(){},print(){printed++;},close(){},closed:false});$('planPrint').click();await new Promise(r=>setTimeout(r,550));assert.equal(printed,1);assert(printDom.window.document.body.textContent.includes('평가'));printDom.window.close();w.open=()=>null;$('planPrint').click();assert($('planWarnings').textContent.includes('차단'));w.open=oldOpen;
  // A new document simulates a full refresh, including unsaved draft restoration.
  input('prepVenue','새로고침 복원 장소');input('prepReviewer0_phone','010-9999-0000');
  const savedCache=w.localStorage.getItem('bipa.preparation.admin.v1');assert.equal(JSON.parse(savedCache).dirty,true);
@@ -100,6 +105,6 @@ vm.createContext(backend);vm.runInContext(fs.readFileSync(require('path').join(_
  rw.localStorage.setItem('bipa.preparation.admin.v1',savedCache);rw.google=w.google;rw.XLSX=w.XLSX;
  for(const file of ['excel-import.js','preparation.js'])rw.eval(fs.readFileSync(require('path').join(__dirname,'../docs/'+file),'utf8'));
  rw.eval("openLogin('8')");rw.document.getElementById('idInput').value='8';rw.document.getElementById('pwInput').value='8';rw.document.getElementById('loginForm').dispatchEvent(new rw.Event('submit',{bubbles:true,cancelable:true}));await tick();
- assert.equal(rw.document.getElementById('prepVenue').value,'새로고침 복원 장소');assert.equal(rw.document.getElementById('prepReviewer0_phone').value,'010-9999-0000');assert.equal(rw.document.getElementById('prepCompany0_content').value,'작품0');assert.equal(rw.document.querySelectorAll('#presenterRows tr').length,1);reloaded.window.close();
+ assert.equal(rw.document.getElementById('prepVenue').value,'새로고침 복원 장소');assert.equal(rw.document.getElementById('prepReviewer0_phone').value,'010-9999-0000');assert.equal(rw.document.getElementById('prepCompany0_content').value,'작품0');assert.equal(rw.document.querySelectorAll('#presenterRows tr').length,1);rw.sessionStorage.setItem('bipa.admin-session.v1',JSON.stringify({id:'8',panel:'panel-preparation',scroll:0}));rw.eval(fs.readFileSync(require('path').join(__dirname,'../docs/admin-session.js'),'utf8'));await tick();assert.equal(rw.eval('activeRole'),'admin');assert(rw.document.getElementById('panel-preparation').classList.contains('active'));assert.equal(rw.document.getElementById('prepVenue').value,'새로고침 복원 장소');rw.dispatchEvent(new rw.Event('pagehide'));assert.equal(JSON.parse(rw.sessionStorage.getItem('bipa.admin-session.v1')).panel,'panel-preparation');rw.document.getElementById('backFromContent').click();assert.equal(rw.sessionStorage.getItem('bipa.admin-session.v1'),null);reloaded.window.close();
  assert.equal(errors.length,0,errors.join('\n'));dom.window.close();console.log('PASS: admin-only tab, Drive save/load, cross-client refresh, metadata/date/venue/reviewer/company synchronization, score preservation, revision conflict, validation and scoped data');
 })().catch(e=>{console.error(e);process.exit(1)});
