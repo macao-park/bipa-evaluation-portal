@@ -4,7 +4,7 @@
     const name=field(settings.name,'평가명'),venue=field(settings.venue,'장소');let date='[평가일 미입력]';
     if(/^\d{4}-\d{2}-\d{2}$/.test(settings.date||'')){const d=new Date(settings.date+'T12:00:00Z');if(Number.isFinite(+d)&&d.toISOString().slice(0,10)===settings.date)date=`${d.getUTCFullYear()}. ${d.getUTCMonth()+1}. ${d.getUTCDate()}.(${'일월화수목금토'[d.getUTCDay()]})`;else missing.push('유효한 평가일');}else missing.push('평가일');
     const start=field(settings.start,'시작 시간'),end=field(settings.end,'종료 시간');if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(end)||start>=end)missing.push('유효한 시작·종료 시간');
-    const amount=Number(fee);if(String(fee).trim()===''||!Number.isSafeInteger(amount)||amount<0)missing.push('평가수당');
+    const amount=Math.min(Number(fee),400000);if(String(fee).trim()===''||!Number.isSafeInteger(Number(fee))||amount<0)missing.push('평가수당');
     return (settings.reviewers||[]).filter(r=>r?.name?.trim()).map(r=>{
       const absent=[...missing];const info=(v,label)=>{if(!String(v??'').trim()){absent.push(label);return '['+label+' 미입력]';}return String(v).trim();};
       const target=[info(r.org,'소속'),r.name.trim(),info(r.title,'직위')].join(' ');
