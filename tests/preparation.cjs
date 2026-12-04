@@ -39,6 +39,8 @@ vm.createContext(backend);vm.runInContext(fs.readFileSync(require('path').join(_
  w.XLSX=require('../docs/vendor/xlsx.full.min.js');
  w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/excel-import.js'),'utf8'));
  w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/preparation.js'),'utf8'));
+ w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/plan-generator.js'),'utf8'));
+ w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/plan-ui.js'),'utf8'));
  const login=id=>{w.eval(`openLogin('${id}')`);$('idInput').value=id;$('pwInput').value=id;$('loginForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));};
  login('8');await tick();assert.equal($('preparationNavBtn').style.display,'block');w.eval("switchPanel('panel-preparation')");assert($('panel-preparation').classList.contains('active'));
  const input=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new w.Event('input',{bubbles:true}));};
@@ -71,6 +73,8 @@ vm.createContext(backend);vm.runInContext(fs.readFileSync(require('path').join(_
  const applyPresenter=[...$('presenterImport').querySelectorAll('button')].find(b=>b.textContent==='확인한 명단 적용');applyPresenter.click();assert.equal(d.querySelectorAll('#presenterRows tr').length,1);assert.equal(JSON.parse(stored).settings.presenters.length,0);
  $('preparationForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await tick();assert.equal(JSON.parse(stored).settings.presenters[0].name,'발표시험');assert.equal(backend.getPreparationV3('1','1').settings.presenters.length,0);assert.equal(JSON.parse(stored).settings.companyDetails[6].content,'작품6');w.eval('switchCompany(6)');assert($('companyContentInfo').textContent.includes('작품6'));assert.throws(()=>backend.savePreparationV2(),/새로고침/);
  login('1');await tick();assert.equal($('presentersNavBtn').style.display,'none');w.eval("switchPanel('panel-presenters')");assert(!$('panel-presenters').classList.contains('active'));
+ login('8');await tick();assert.equal($('planNavBtn').style.display,'block');input('prepVenue','계획안 테스트 장소');$('planNavBtn').click();assert($('planPreview').srcdoc.includes('계획안 테스트 장소'));assert($('planState').textContent.includes('초안'));assert($('planPreview').srcdoc.includes('발표시험'));assert(!$('planPreview').srcdoc.includes('010-0000-0000'));
+ login('1');await tick();assert.equal($('planNavBtn').style.display,'none');assert.equal($('planPreview').srcdoc,'');w.eval("switchPanel('panel-plan')");assert(!$('panel-plan').classList.contains('active'));
  const normalRun=w.google.script.run, beforeFailure=stored;
  w.google.script.run={withSuccessHandler:()=>({withFailureHandler:()=>({})})};login('8');await tick();
  assert($('prepStatus').textContent.includes('V3'));assert($('presenterSaveStatus').textContent.includes('새 버전'));

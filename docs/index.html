@@ -942,7 +942,7 @@
 
   // ---------------- 사이드바 패널 전환 ----------------
   function switchPanel(panelId) {
-    if (['panel-admin','panel-preparation','panel-presenters'].includes(panelId) && activeRole !== 'admin') return;
+    if (['panel-admin','panel-preparation','panel-presenters','panel-plan'].includes(panelId) && activeRole !== 'admin') return;
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById(panelId).classList.add('active');
     document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === panelId));
@@ -1726,5 +1726,7 @@
 <script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-parser.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-import.js"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/plan-generator.js"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/plan-ui.js"></script>
 </body>
 </html>

@@ -64,6 +64,7 @@
     }
     document.querySelectorAll('.doc-wrap').forEach(fitScreenFields);
     if(!dirty)formFill();
+    window.dispatchEvent(new Event('bipa:preparation'));
   }
   async function refresh(force=false) {
     if(!credentials || loading || saving)return;
@@ -82,7 +83,7 @@
     finally {loading=false;identity.disabled=identityLocked;}
   }
   window.preparationLogin=(id,password)=>{
-    epoch++;connectionError='';$('prepStatus').textContent='';selectedId='';identityLocked=false;identityStatus.textContent='';clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();
+    epoch++;connectionError='';$('prepStatus').textContent='';selectedId='';identityLocked=false;identityStatus.textContent='';clearIdentity();credentials={id,password};window.preparationExtras?.login(id==='8'?'admin':'reviewer');window.planLogin?.(id==='8'?'admin':'reviewer');revision=0;dirty=false;formFill();
     $('prepSave').disabled=!connected();$('prepReload').disabled=!connected();
     if(connected())refresh().catch(()=>{});
     else {connectionError='GitHub 미리보기에서는 저장할 수 없습니다. 상단의 Google 연결 자료실 열기로 접속해주세요.';$('prepConnection').textContent=connectionError;$('prepStatus').textContent=connectionError;}
@@ -109,6 +110,14 @@
     catch(e){if(current===epoch)$('prepStatus').textContent=e.message;}
     finally{saving=false;controls.forEach(el=>el.disabled=false);}
   });
+  window.preparationPlanData=()=>{
+    if(activeRole!=='admin')throw new Error('관리자만 계획안을 생성할 수 있습니다.');
+    const data={};for(const k of ['name','date','start','end','venue'])data[k]=$('prep'+k[0].toUpperCase()+k.slice(1)).value.trim();
+    data.companies=Array.from({length:7},(_,i)=>$('prepCompany'+i).value.trim());
+    data.reviewers=Array.from({length:7},(_,i)=>Object.fromEntries(['name','org','title'].map(k=>[k,$(`prepReviewer${i}_${k}`).value.trim()])));
+    Object.assign(data,window.preparationExtras?.collect()||{});
+    return {settings:data,dirty,revision};
+  };
   formFill();window.syncPreparationDocuments();
   setInterval(()=>{if(!document.hidden)refresh().catch(()=>{});},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh().catch(()=>{});});
