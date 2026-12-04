@@ -65,7 +65,7 @@
     SECURITY_DATETIME_FIXED=`${dateText()} ${settings.start} ~ ${settings.end}`+(settings.venue?` / ${settings.venue}`:'');
     window.preparationCompanies=settings.companies;
     window.preparationExtras?.apply(settings);
-    document.querySelector('header .kicker').textContent=settings.name;document.title='평가 자료실 — '+settings.name;
+    document.title='평가 자료실 — '+settings.name;
     $('evaluationSummary').textContent=`${settings.name} · ${SECURITY_DATETIME_FIXED}`;
     fillAutoCommitFields();$('s_company').value=settings.companies[currentCompany];renderCompanyTabs();
     if(credentials?.id!=='8') {
