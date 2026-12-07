@@ -22,7 +22,7 @@
   identity.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(identityTimer);lookup();}});
   $('profileSaveBtn').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();clearTimeout(identityTimer);lookup();},true);
   function formFill() {
-    window.preparationExtras?.fill(settings);
+    window.preparationExtras?.fill(settings);window.BipaTimetableUI?.fill(settings.timetable);
     for(const k of ['name','date','start','end','venue']) $('prep'+k[0].toUpperCase()+k.slice(1)).value=settings[k];
     for(let i=0;i<7;i++) { $(`prepReviewer${i}_name`).dataset.reviewerId=settings.reviewers[i]?.id||''; $('prepCompany'+i).value=settings.companies[i];for(const k of ['name','org','title','phone','email']) $(`prepReviewer${i}_${k}`).value=settings.reviewers[i]?.[k]||''; }
   }
@@ -32,13 +32,13 @@
     const next={};for(const k of ['name','date','start','end','venue'])next[k]=$('prep'+k[0].toUpperCase()+k.slice(1)).value.trim();
     next.companies=Array.from({length:7},(_,i)=>$('prepCompany'+i).value.trim());
     next.reviewers=Array.from({length:7},(_,i)=>({id:$(`prepReviewer${i}_name`).dataset.reviewerId||'',...Object.fromEntries(['name','org','title','phone','email'].map(k=>[k,$(`prepReviewer${i}_${k}`).value.trim()]))}));
-    Object.assign(next,window.preparationExtras?.collect()||{});return next;
+    Object.assign(next,window.preparationExtras?.collect()||{});if(window.BipaTimetableUI)next.timetable=window.BipaTimetableUI.collect();return next;
   }
   function cache(){if(credentials?.id!=='8')return;try{localStorage.setItem(cacheKey,JSON.stringify({version:1,settings:collect(),revision,dirty}));localStatus.textContent=dirty?'이 브라우저에 자동 저장됨 · 다른 PC 공유는 저장 및 동기화를 눌러주세요.':'Drive 정보와 브라우저 보관본이 저장되었습니다.';}catch(e){localStatus.textContent='브라우저 자동 저장이 차단되었습니다. 저장 및 동기화로 Drive에 보관해주세요.';}}
   function restore(){if(credentials?.id!=='8')return;try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved?.version!==1||!saved.settings||!Array.isArray(saved.settings.companies)||saved.settings.companies.length!==7||!Array.isArray(saved.settings.reviewers)||saved.settings.reviewers.length!==7||!['name','date','start','end','venue'].every(k=>typeof saved.settings[k]==='string'))return;
     settings=saved.settings;dirty=Boolean(saved.dirty);revision=dirty&&Number.isInteger(saved.revision)?saved.revision:0;formFill();localStatus.textContent=dirty?'저장 전 작성 내용을 이 브라우저에서 복원했습니다.':'이전에 보관한 기본정보를 복원했습니다.';
   }catch(e){localStatus.textContent='브라우저 보관본을 읽지 못했습니다. Drive에서 최신 정보를 불러와주세요.';}}
-  const deploymentHelp='현재 Apps Script 배포에 새 저장 기능(V3)이 없습니다. 최신 Code.gs로 교체하고 저장 → 배포 → 배포 관리 → 수정(연필) → 새 버전 → 배포 후 이 페이지를 새로고침해주세요. 코드 저장만으로는 적용되지 않습니다.';
+  const deploymentHelp='현재 Apps Script 배포에 개요·타임테이블 저장 기능(V5)이 없습니다. 최신 Code.gs로 교체하고 저장 → 배포 → 배포 관리 → 수정(연필) → 새 버전 → 배포 후 이 페이지를 새로고침해주세요. 코드 저장만으로는 적용되지 않습니다.';
   function rpc(method,...args) {
     return new Promise((resolve,reject)=>{
       if(!connected())return reject(new Error('Google Apps Script 연결 후 사용할 수 있습니다.'));
@@ -50,6 +50,7 @@
     });
   }
   window.preparationDocumentData=()=>({name:settings.name,date:settings.date,start:settings.start,end:settings.end,venue:settings.venue,companies:[...settings.companies],companyDetails:settings.companyDetails||[]});
+  window.preparationOverviewData=()=>({revision,...window.preparationDocumentData(),timetable:settings.timetable||null});
   function dateText() { const [y,m,d]=settings.date.split('-').map(Number);return `${y}. ${m}. ${d}.`; }
   window.syncPreparationDocuments=()=>{
     const date=dateText(),[y,m,d]=settings.date.split('-');
@@ -115,8 +116,8 @@
     if(next.start>=next.end){$('prepStatus').textContent='종료 시간을 시작 시간 이후로 입력해주세요.';return;}
     const current=epoch;saving=true;$('prepSave').disabled=true;
     // Freeze the submitted form so late responses cannot discard edits made during a save.
-    const controls=[...$('preparationForm').elements];controls.forEach(el=>el.disabled=true);
-    try {const snapshot=await rpc('savePreparationV3',credentials.id,credentials.password,next,revision);if(current!==epoch)return;dirty=false;apply(snapshot);$('prepStatus').textContent='저장되었습니다. 다른 노트북에서도 30초 이내에 반영됩니다.';}
+    const controls=[...$('preparationForm').elements,...(document.getElementById('timetableOptionsForm')?.elements||[])];controls.forEach(el=>el.disabled=true);
+    try {const snapshot=await rpc('savePreparationV5',credentials.id,credentials.password,next,revision);if(current!==epoch)return;dirty=false;apply(snapshot);$('prepStatus').textContent='저장되었습니다. 다른 노트북에서도 30초 이내에 반영됩니다.';}
     catch(e){if(current===epoch)$('prepStatus').textContent=e.message;}
     finally{saving=false;controls.forEach(el=>el.disabled=false);}
   });

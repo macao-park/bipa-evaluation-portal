@@ -673,6 +673,7 @@
 
     <div class="content-layout">
       <nav class="sidebar" id="sideNav">
+        <button class="side-btn" data-panel="panel-overview" id="overviewNavBtn" style="display:none;">평가개요</button>
         <button class="side-btn active" data-panel="panel-eval">평가표</button>
         <button class="side-btn" data-panel="panel-commit">위촉승낙서·보안각서</button>
         <button class="side-btn" data-panel="panel-preparation" id="preparationNavBtn" style="display:none;">평가준비</button>
@@ -681,6 +682,7 @@
       </nav>
 
       <div class="panel-area">
+<div class="panel" id="panel-overview"><div class="cat"><h3>평가개요</h3><p id="overviewStatus" role="status">관리자가 저장한 정보를 불러오는 중입니다.</p><div id="overviewContent"></div></div></div>
 <div class="panel" id="panel-preparation"><div class="cat"><h3>평가준비</h3><p class="desc">기초정보를 저장하면 평가 안내·평가표·위촉승낙서·보안각서에 반영됩니다.</p><p id="prepConnection" role="status"></p><form id="preparationForm" class="prep-grid"><label class="prep-full">평가명<input id="prepName" required maxlength="200"></label><label>평가일<input id="prepDate" type="date" required></label><label>시작 시간<input id="prepStart" type="time" required></label><label>종료 시간<input id="prepEnd" type="time" required></label><label class="prep-full">장소<input id="prepVenue" maxlength="200" placeholder="평가 장소 입력"></label><fieldset class="prep-full"><legend>윤리감사실 명단 PDF 불러오기</legend><p>PDF는 이 브라우저에서만 읽습니다. 명단의 성명·소속·직위·휴대번호·이메일을 추출하며 원본과 증빙자료는 전송하지 않습니다.</p><label>명단 PDF 선택 (20MB·40쪽 이하)<input id="rosterFile" type="file" accept=".pdf,application/pdf"></label><p id="rosterStatus" role="status" aria-live="polite"></p><div id="rosterPreview" hidden><p>노란색 셀의 섭외 완료 인원만 표시합니다. 추출 내용을 확인한 후 적용하면 기존 명단을 교체합니다. 자리는 자유착석입니다.</p><div style="overflow:auto"><table class="roster-table"><thead><tr><th>원본 위치</th><th>성명</th><th>소속</th><th>직위</th><th>휴대번호</th><th>이메일</th><th>섭외 완료 표시</th></tr></thead><tbody id="rosterRows"></tbody></table></div><div class="roster-actions"><button type="button" id="rosterApply" class="btn">확인한 명단 적용</button><button type="button" id="rosterCancel" class="link-btn">취소</button></div></div></fieldset><fieldset class="prep-full"><legend>평가위원 정보</legend><p>성명·소속·직위·휴대번호·이메일을 입력합니다. 명단 순서는 자리와 무관하며 로그인 후 본인 이름을 선택합니다. 주민등록번호·계좌번호는 저장하지 않습니다.</p><div id="prepReviewers"></div></fieldset><fieldset class="prep-full"><legend>평가 대상 기업</legend><div id="prepCompanies" class="prep-grid"></div></fieldset><p class="prep-full" id="prepStatus" role="status"></p><button class="btn" id="prepSave" type="submit">저장 및 동기화</button><button class="link-btn" id="prepReload" type="button">최신 정보 불러오기</button></form></div></div>
 
         <div class="panel active" id="panel-eval">
@@ -890,6 +892,7 @@
     document.getElementById('preparationNavBtn').style.display = expected.role === 'admin' ? 'block' : 'none';
     document.getElementById('adminNavBtn').style.display = expected.role === 'admin' ? 'block' : 'none';
     document.getElementById('materialsNavBtn').style.display = expected.role === 'evaluator' ? 'block' : 'none';
+    document.getElementById('overviewNavBtn').style.display = expected.role === 'evaluator' ? 'block' : 'none';
     document.getElementById('calibToggleBtn').style.display = expected.role === 'admin' ? 'inline-flex' : 'none';
     document.getElementById('adminBadgeWrap').innerHTML = expected.role === 'admin' ? '<span class="badge">ADMIN</span>' : '';
 
@@ -908,7 +911,7 @@
     }
     window.__currentProfileKey = currentProfileKey;
 
-    switchPanel(expected.role === 'admin' ? 'panel-admin' : 'panel-eval');
+    switchPanel(expected.role === 'admin' ? 'panel-admin' : 'panel-overview');
     showScreen('content');
     window.preparationLogin?.(id, pw);
   });
@@ -1689,7 +1692,7 @@
 </script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/vendor/xlsx.full.min.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/excel-import.js"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js?v=a5aa204037dd"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js?v=1f866266be93"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-parser.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-import.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/plan-generator.js?v=7d982c205fb9"></script>
@@ -1699,12 +1702,13 @@
 <script src="https://macao-park.github.io/bipa-evaluation-portal/appointment-letter.js?v=ee2648a6ba82"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/signature-documents.js?v=8dc6290f64c7"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/signature-ui.js?v=d79566f78e95"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/sidebar-order.js?v=cfc4cc2bf54e"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/timetable.js?v=457ca6f83f9c"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/sidebar-order.js?v=a50e60c40d9b"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/timetable.js?v=ee052e90d236"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/evaluation-fee.js?v=c3c0fbce70d2"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/reviewer-documents.js?v=d999ff837369"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/evaluation-draft.js?v=5b29bcd5258d"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/phone-format.js?v=f278e540530a"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/evaluation-overview.js?v=1300b637b956"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/admin-session.js?v=d46babeb294e"></script>
 </body>
 </html>

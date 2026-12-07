@@ -37,13 +37,14 @@ function validate_(data){
  if(!Array.isArray(data.companyDetails)||data.companyDetails.length!==7||!Array.isArray(data.presenters)||data.presenters.length>100)throw new Error('기업 상세정보와 발표자 명단을 확인해주세요.');
  s.companyDetails=data.companyDetails.map(r=>({content:text_(r.content,500,false),genre:text_(r.genre,100,false)}));
  s.presenters=data.presenters.map(r=>({time:text_(r.time,100,false),company:text_(r.company,100,true),name:text_(r.name,100,true),title:text_(r.title,100,false),phone:text_(r.phone,100,false)}));
- s.reviewers=data.reviewers.map(r=>{if(!r||typeof r!=='object')throw new Error('평가위원 정보를 확인해주세요.');return {id:r.id?text_(r.id,100,true):Utilities.getUuid(),phone:text_(r.phone||'',100,false),email:text_(r.email||'',100,false),name:text_(r.name,100,false),org:text_(r.org,100,false),title:text_(r.title,100,false)};});return s;
+ s.reviewers=data.reviewers.map(r=>{if(!r||typeof r!=='object')throw new Error('평가위원 정보를 확인해주세요.');return {id:r.id?text_(r.id,100,true):Utilities.getUuid(),phone:text_(r.phone||'',100,false),email:text_(r.email||'',100,false),name:text_(r.name,100,false),org:text_(r.org,100,false),title:text_(r.title,100,false)};});if(data.timetable)s.timetable=validateTimetable_(data.timetable,s.start);return s;
 }
 function savePreparationV3(id,password,data,revision){
  authorize_(id,password,true);const settings=validate_(data);
  const lock=LockService.getScriptLock();lock.waitLock(15000);
  try {
   const previous=read_();if(previous.revision!==revision)throw new Error('다른 관리자가 먼저 저장했습니다. 최신 정보를 불러온 뒤 다시 저장해주세요.');
+  if(!data.timetable&&previous.settings.timetable)settings.timetable=previous.settings.timetable;
   const next={revision:previous.revision+1,settings:settings,updatedAt:new Date().toISOString()};
   const props=PropertiesService.getScriptProperties(),fileId=props.getProperty('BIPA_PREPARATION_FILE_ID');
   if(fileId)DriveApp.getFileById(fileId).setContent(JSON.stringify(next));
@@ -68,3 +69,13 @@ function getPreparationV4(id,password,name){
  }
  return result;
 }
+
+function validateTimetable_(data,start){
+ const integer=(value,min,max)=>{if(String(value==null?'':value).trim()==='')throw new Error('타임테이블 시간을 입력해주세요.');const n=Number(value);if(!Number.isInteger(n)||n<min||n>max)throw new Error('타임테이블의 시간·기업 수·휴식 위치를 확인해주세요.');return n;};
+ const t={talk:integer(data.talk,0,240),questions:integer(data.questions,0,240),count:integer(data.count,1,100),orientation:integer(data.orientation,0,240)};
+ if(t.talk+t.questions===0||!Array.isArray(data.breaks)||data.breaks.length>100)throw new Error('타임테이블 설정을 확인해주세요.');
+ t.breaks=data.breaks.map(r=>({minutes:integer(r.minutes,0,240),after:Number(r.after)})).filter(r=>r.minutes>0).map(r=>({minutes:r.minutes,after:integer(r.after,1,t.count-1)})).sort((a,b)=>a.after-b.after);
+ if(new Set(t.breaks.map(r=>r.after)).size!==t.breaks.length)throw new Error('같은 기업 뒤의 휴식을 합쳐주세요.');
+ const minutes=Number(start.slice(0,2))*60+Number(start.slice(3));if(minutes+t.orientation+t.count*(t.talk+t.questions)+t.breaks.reduce((n,r)=>n+r.minutes,0)>1440)throw new Error('타임테이블이 자정을 넘습니다.');return t;
+}
+function savePreparationV5(id,password,data,revision){return savePreparationV3(id,password,data,revision);}
