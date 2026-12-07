@@ -677,6 +677,7 @@
         <button class="side-btn" data-panel="panel-commit">위촉승낙서·보안각서</button>
         <button class="side-btn" data-panel="panel-preparation" id="preparationNavBtn" style="display:none;">평가준비</button>
         <button class="side-btn" data-panel="panel-admin" id="adminNavBtn" style="display:none;">관리자 전용</button>
+        <button class="side-btn" data-panel="panel-materials" id="materialsNavBtn" style="display:none;">평가자료</button>
       </nav>
 
       <div class="panel-area">
@@ -778,6 +779,10 @@
           <div class="doc-actions">
             <button type="button" class="btn" id="commitSaveBtn">제출</button>
           </div>
+        </div>
+
+        <div class="panel" id="panel-materials">
+          <div class="cat"><h3>평가자료</h3><p class="desc">평가에 필요한 기업 발표자료를 확인해주세요.</p><div class="link-row"><a class="link-btn" href="https://drive.google.com/drive/folders/1rWp3qu1wQhnwBzEb0eOEm9EBDB4GLUjt" target="_blank" rel="noopener">발표자료 열기</a></div></div>
         </div>
 
         <div class="panel" id="panel-admin">
@@ -884,6 +889,7 @@
     document.getElementById('welcomeName').textContent = expected.name;
     document.getElementById('preparationNavBtn').style.display = expected.role === 'admin' ? 'block' : 'none';
     document.getElementById('adminNavBtn').style.display = expected.role === 'admin' ? 'block' : 'none';
+    document.getElementById('materialsNavBtn').style.display = expected.role === 'evaluator' ? 'block' : 'none';
     document.getElementById('calibToggleBtn').style.display = expected.role === 'admin' ? 'inline-flex' : 'none';
     document.getElementById('adminBadgeWrap').innerHTML = expected.role === 'admin' ? '<span class="badge">ADMIN</span>' : '';
 
@@ -1693,7 +1699,7 @@
 <script src="https://macao-park.github.io/bipa-evaluation-portal/appointment-letter.js?v=ee2648a6ba82"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/signature-documents.js?v=8dc6290f64c7"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/signature-ui.js?v=d79566f78e95"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/sidebar-order.js?v=cac353d479cf"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/sidebar-order.js?v=cfc4cc2bf54e"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/timetable.js?v=457ca6f83f9c"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/evaluation-fee.js?v=c3c0fbce70d2"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/reviewer-documents.js?v=d999ff837369"></script>
