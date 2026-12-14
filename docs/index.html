@@ -604,7 +604,7 @@
   [hidden] { display:none!important; }
   @media(max-width:640px) { .sidebar { flex-basis:auto; } .wrap{padding:28px 16px 50px;} #calibPanel{right:8px!important;bottom:8px!important;max-height:50vh;} }
 
-#resultsGrid th,#resultsGrid td{white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}#resultsGrid td:last-child{background:var(--accent-soft);font-weight:700}#resultsGrid td:first-child{text-align:left}
+#resultsGrid th,#resultsGrid td{white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}#resultsGrid td:last-child{background:var(--accent-soft);font-weight:700}#resultsGrid td:first-child{font-weight:700;color:var(--accent)}#resultsGrid td:nth-child(2){text-align:left}
 .overview-details{display:grid;grid-template-columns:90px minmax(0,1fr);column-gap:20px;row-gap:12px;align-items:start}.overview-details dt,.overview-details dd{margin:0;line-height:1.6;overflow-wrap:anywhere}.overview-details dt{font-weight:600}.timetable-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .prep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.prep-grid label{display:flex;flex-direction:column;gap:8px;font-size:14px}.prep-grid input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}.prep-full{grid-column:1/-1}.prep-grid fieldset{border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}.prep-reviewer{display:grid;grid-template-columns:60px repeat(5,minmax(0,1fr));gap:12px;align-items:end;margin:14px 0}#evaluationSummary{padding:12px;background:var(--accent-soft);border-radius:10px;font-size:14px}#prepStatus,#prepConnection{font-size:14px;white-space:pre-line}@media(max-width:640px){.prep-grid,.prep-reviewer{grid-template-columns:1fr}.prep-full{grid-column:auto}}
 .roster-table{border-collapse:collapse;min-width:850px;width:100%;font-size:14px}.roster-table th,.roster-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left}.roster-table input{min-width:90px}.roster-table select{padding:10px;font:inherit}.roster-actions{display:flex;gap:12px;margin-top:16px}.roster-actions button{width:auto}#rosterStatus{white-space:pre-line;font-size:14px}
@@ -796,7 +796,7 @@
           <button class="link-btn" id="resultsRefresh">지금 새로고침</button>
           <p id="resultsNotice" role="status">점수를 불러오는 중입니다.</p>
           <div id="resultsGrid" style="overflow:auto"></div>
-          <p class="desc">기업별 최고점과 최저점을 각각 한 건씩 제외한 평균입니다. 동점도 한 건씩만 제외하며, 미제출은 — 로 표시합니다. 재제출 시 해당 위원의 점수가 교체됩니다.</p>
+          <p class="desc">기업별 최고점과 최저점을 각각 한 건씩 제외한 평균입니다. 표시 평균이 같으면 공동 순위로 표시합니다(1위, 1위, 3위). 최고·최저 동점도 한 건씩만 제외하며, 미제출은 — 로 표시합니다. 재제출 시 해당 위원의 점수가 교체됩니다.</p>
         </div></div>
         <div class="panel" id="panel-admin">
           <div class="cat">
@@ -1712,7 +1712,7 @@
 </script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/vendor/xlsx.full.min.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/excel-import.js"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js?v=7f57548a4aaf"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js?v=a9f17cf5115f"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-parser.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-import.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/plan-generator.js?v=7d982c205fb9"></script>

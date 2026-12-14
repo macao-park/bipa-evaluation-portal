@@ -122,12 +122,20 @@
         }
         parent.append(tr);
       }
-      row(table.createTHead(),['기업명',...data.roster,'제외 최고','제외 최저','반영 합계','평균점수'],'th');
+      row(table.createTHead(),['순위','기업명',...data.roster,'제외 최고','제외 최저','반영 합계','평균점수'],'th');
       const body=table.createTBody();
       const fmt=n=>n==null?null:Number(n.toFixed(8));
-      for(const r of data.rows)row(body,[r.company,...r.values.map(fmt),fmt(r.max),fmt(r.min),fmt(r.sum),r.average?.toFixed(2)],'td');
+      const ranked=data.rows.map(r=>({...r,display:r.average?.toFixed(2)??null}));
+      ranked.sort((a,b)=>Number(b.display??-1)-Number(a.display??-1));
+      let rank=0;
+      ranked.forEach((r,i)=>{
+        if(i===0||r.display!==ranked[i-1].display)rank=i+1;
+        const tied=rank!==i+1||r.display===ranked[i+1]?.display;
+        const label=r.display===null?null:(tied?'공동 ':'')+rank+'위';
+        row(body,[label,r.company,...r.values.map(fmt),fmt(r.max),fmt(r.min),fmt(r.sum),r.display],'td');
+      });
       grid.replaceChildren(table);
-      const phase=data.count<3?'3명 이상 제출 시 평균 산출':data.count===data.roster.length?'전원 제출':'잠정 결과';
+      const phase=data.count<3?'3명 이상 제출 시 평균·순위 산출':data.count===data.roster.length?'전원 제출':'잠정 순위';
       notice.textContent=data.name+' · '+data.date+' ｜ '+data.count+' / '+data.roster.length+'명 제출 · '+phase+' · '+new Date().toLocaleTimeString('ko-KR')+' 갱신';
     }catch(e){if(epoch===session){grid.replaceChildren();notice.textContent=e.message;}}
     finally{if(epoch===session)pendingResults=false;}

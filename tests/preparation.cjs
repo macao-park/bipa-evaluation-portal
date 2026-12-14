@@ -54,6 +54,18 @@ vm.createContext(backend);vm.runInContext(fs.readFileSync(require('path').join(_
  w.eval(fs.readFileSync(require('path').join(__dirname,'../docs/phone-format.js'),'utf8'));
  const login=id=>{w.eval(`openLogin('${id}')`);$('idInput').value=id;$('pwInput').value=id;$('loginForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));};
  login('8');await tick();assert.equal($('preparationNavBtn').style.display,'block');w.eval("switchPanel('panel-preparation')");assert($('panel-preparation').classList.contains('active'));
+ const originalResults=backend.getResultsV6;
+ let means=[null,null,null];
+ backend.getResultsV6=()=>({name:'테스트',date:'2026-12-20',roster:['가','나','다'],count:means[0]===null?2:3,
+   rows:means.map((average,i)=>({company:'기업'+i,average,values:[]}))});
+ $('resultsNavBtn').click();await tick();
+ const ranks=()=>[...d.querySelectorAll('#resultsGrid tbody tr')].map(r=>[r.cells[0].textContent,r.cells[1].textContent]);
+ assert.equal(ranks()[0][0],'—');
+ means=[0,92.001,92.002];$('resultsRefresh').click();await tick();
+ assert.deepEqual(ranks(),[['공동 1위','기업1'],['공동 1위','기업2'],['3위','기업0']]);
+ means=[99,91,92];$('resultsRefresh').click();await tick();
+ assert.deepEqual(ranks(),[['1위','기업0'],['2위','기업2'],['3위','기업1']]);
+ backend.getResultsV6=originalResults;$('preparationNavBtn').click();
  assert($('timetablePreview').textContent.includes('기업1'));$('timetable_talk').value='20';$('timetable_talk').dispatchEvent(new w.Event('input',{bubbles:true}));assert.equal(w.preparationPlanData().dirty,true);assert($('timetableStatus').textContent.includes('총 260분'));$('timetable_breakAfter').value='7';$('timetable_breakAfter').dispatchEvent(new w.Event('input',{bubbles:true}));assert($('timetableDownload').disabled);await tick();assert($('timetableSave').disabled);$('timetable_breakAfter').value='3';$('timetable_talk').value='15';$('timetable_talk').dispatchEvent(new w.Event('input',{bubbles:true}));
  $('timetableAddBreak').click();const extra=$('timetableExtraBreaks').firstElementChild;extra.querySelector('[data-break-field="after"]').value='5';extra.querySelector('[data-break-field="minutes"]').value='20';extra.dispatchEvent(new w.Event('input',{bubbles:true}));assert.equal(JSON.parse(w.localStorage.getItem('bipa.timetable.options.v1')).breaks.length,2);assert.equal($('timetablePreview').querySelectorAll('thead th').length,4);assert.equal([...$('timetablePreview').querySelectorAll('tbody tr')].filter(r=>r.textContent.includes('쉬는시간')).length,2);extra.querySelector('button').click();assert.equal($('timetableExtraBreaks').children.length,0);assert.equal($('prepFee'),null);
  const input=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new w.Event('input',{bubbles:true}));};
