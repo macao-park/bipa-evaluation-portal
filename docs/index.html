@@ -604,6 +604,7 @@
   [hidden] { display:none!important; }
   @media(max-width:640px) { .sidebar { flex-basis:auto; } .wrap{padding:28px 16px 50px;} #calibPanel{right:8px!important;bottom:8px!important;max-height:50vh;} }
 
+#resultsGrid th,#resultsGrid td{white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}#resultsGrid td:last-child{background:var(--accent-soft);font-weight:700}#resultsGrid td:first-child{text-align:left}
 .overview-details{display:grid;grid-template-columns:90px minmax(0,1fr);column-gap:20px;row-gap:12px;align-items:start}.overview-details dt,.overview-details dd{margin:0;line-height:1.6;overflow-wrap:anywhere}.overview-details dt{font-weight:600}.timetable-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .prep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.prep-grid label{display:flex;flex-direction:column;gap:8px;font-size:14px}.prep-grid input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}.prep-full{grid-column:1/-1}.prep-grid fieldset{border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}.prep-reviewer{display:grid;grid-template-columns:60px repeat(5,minmax(0,1fr));gap:12px;align-items:end;margin:14px 0}#evaluationSummary{padding:12px;background:var(--accent-soft);border-radius:10px;font-size:14px}#prepStatus,#prepConnection{font-size:14px;white-space:pre-line}@media(max-width:640px){.prep-grid,.prep-reviewer{grid-template-columns:1fr}.prep-full{grid-column:auto}}
 .roster-table{border-collapse:collapse;min-width:850px;width:100%;font-size:14px}.roster-table th,.roster-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left}.roster-table input{min-width:90px}.roster-table select{padding:10px;font:inherit}.roster-actions{display:flex;gap:12px;margin-top:16px}.roster-actions button{width:auto}#rosterStatus{white-space:pre-line;font-size:14px}
@@ -678,6 +679,7 @@
         <button class="side-btn active" data-panel="panel-eval">평가표</button>
         <button class="side-btn" data-panel="panel-commit">위촉승낙서·보안각서</button>
         <button class="side-btn" data-panel="panel-preparation" id="preparationNavBtn" style="display:none;">평가준비</button>
+        <button class="side-btn" data-panel="panel-results" id="resultsNavBtn" style="display:none">평가결과 총계표</button>
         <button class="side-btn" data-panel="panel-admin" id="adminNavBtn" style="display:none;">관리자 전용</button>
         <button class="side-btn" data-panel="panel-materials" id="materialsNavBtn" style="display:none;">평가자료</button>
       </nav>
@@ -746,7 +748,7 @@
           </div>
           <textarea id="calibOutput" readonly style="display:none; width:100%; height:120px; margin-top:10px; font-family:monospace; font-size:12px; padding:10px; border-radius:10px; border:1px solid var(--line);"></textarea>
 
-          <p class="doc-note">모든 항목을 입력한 뒤 "제출"을 누르면 화면 그대로 PDF가 다운로드되고, 이어서 열리는 제출용 화면에 첨부하면 완료됩니다.</p>
+          <p class="doc-note">Google 연결 자료실에서 제출하면 관리자 총계표에 점수가 전송됩니다. 재제출하면 이전 점수가 교체됩니다. 다운로드한 PDF는 이어서 열리는 설문에 첨부해주세요.</p>
           <div class="doc-actions">
             <button type="button" class="btn" id="scoreSubmitBtn" style="max-width:220px;">제출</button>
           </div>
@@ -788,6 +790,14 @@
           <div class="cat"><h3>평가자료</h3><p class="desc">평가에 필요한 기업 발표자료를 확인해주세요.</p><div class="link-row"><a class="link-btn" href="https://drive.google.com/drive/folders/1rWp3qu1wQhnwBzEb0eOEm9EBDB4GLUjt" target="_blank" rel="noopener">발표자료 열기</a></div></div>
         </div>
 
+        <div class="panel" id="panel-results"><div class="cat">
+          <h3>평가결과 총계표</h3>
+          <p class="desc">포털 점수 제출 기준 · 5초마다 자동 갱신 · Google 설문 PDF 첨부 여부는 별도 확인</p>
+          <button class="link-btn" id="resultsRefresh">지금 새로고침</button>
+          <p id="resultsNotice" role="status">점수를 불러오는 중입니다.</p>
+          <div id="resultsGrid" style="overflow:auto"></div>
+          <p class="desc">기업별 최고점과 최저점을 각각 한 건씩 제외한 평균입니다. 동점도 한 건씩만 제외하며, 미제출은 — 로 표시합니다. 재제출 시 해당 위원의 점수가 교체됩니다.</p>
+        </div></div>
         <div class="panel" id="panel-admin">
           <div class="cat">
             <h3>관리자 전용<span class="badge">ADMIN</span></h3>
@@ -891,6 +901,7 @@
     activeRole = expected.role;
     document.getElementById('welcomeName').textContent = expected.name;
     document.getElementById('preparationNavBtn').style.display = expected.role === 'admin' ? 'block' : 'none';
+    document.getElementById('resultsNavBtn').style.display=expected.role==='admin'?'block':'none';
     document.getElementById('adminNavBtn').style.display = expected.role === 'admin' ? 'block' : 'none';
     document.getElementById('materialsNavBtn').style.display = expected.role === 'evaluator' ? 'block' : 'none';
     document.getElementById('overviewNavBtn').style.display = expected.role === 'evaluator' ? 'block' : 'none';
@@ -949,7 +960,7 @@
   // ---------------- 사이드바 패널 전환 ----------------
   function switchPanel(panelId) {
     if (panelId === 'panel-pres') panelId = 'panel-admin';
-    if (['panel-admin','panel-preparation','panel-presenters','panel-plan','panel-appointment','panel-signature'].includes(panelId) && activeRole !== 'admin') return;
+    if (['panel-results','panel-admin','panel-preparation','panel-presenters','panel-plan','panel-appointment','panel-signature'].includes(panelId) && activeRole !== 'admin') return;
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById(panelId).classList.add('active');
     document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === panelId));
@@ -1274,10 +1285,18 @@
     const uploadWindow = window.open('about:blank', '_blank');
     if (uploadWindow) uploadWindow.opener = null;
     try {
+      const data=companyData.map(row=>({...row}));
+      const submit=window.scoreSubmission(name,data);
       await preparePDF();
-      const doc=await window.BipaReviewerDocuments.evaluationPDF(companyData);
+      const doc=await window.BipaReviewerDocuments.evaluationPDF(data);
       doc.save('평가표_' + name + '_' + Date.now() + '.pdf');
-      showModal('PDF가 다운로드되었습니다', '기업 7개사 평가표 ' + COMPANY_COUNT + '페이지가 한 파일로 합쳐졌습니다. 다운로드된 PDF 파일을 잠시 후 열리는 제출용 화면에 첨부해서 제출해주세요.');
+      let result='Google 연결 자료실에서 평가위원으로 제출해야 총계표에 반영됩니다.';
+      if(submit){
+        btn.textContent='점수 전송 중…';
+        try{await submit();result='점수가 관리자 총계표에 반영되었습니다.';}
+        catch(e){result='점수 접수를 확인하지 못했습니다. '+e.message+' 확인 후 다시 제출해주세요.';}
+      }
+      showModal('평가표 PDF 다운로드 완료',result+' PDF는 별도로 Google 설문에 첨부해주세요.');
       finishUpload(uploadWindow, EVAL_UPLOAD_FORM_URL);
     } catch (err) {
       if (uploadWindow) uploadWindow.close();
@@ -1693,7 +1712,7 @@
 </script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/vendor/xlsx.full.min.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/excel-import.js"></script>
-<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js?v=1f866266be93"></script>
+<script src="https://macao-park.github.io/bipa-evaluation-portal/preparation.js?v=7f57548a4aaf"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-parser.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/roster-import.js"></script>
 <script src="https://macao-park.github.io/bipa-evaluation-portal/plan-generator.js?v=7d982c205fb9"></script>

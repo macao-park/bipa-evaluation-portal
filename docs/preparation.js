@@ -44,7 +44,7 @@
       if(!connected())return reject(new Error('Google Apps Script 연결 후 사용할 수 있습니다.'));
       let timer;
       const runner=google.script.run.withSuccessHandler(v=>{clearTimeout(timer);resolve(v);}).withFailureHandler(e=>{clearTimeout(timer);reject(new Error(e.message||'연결 실패'));});
-      if(typeof runner[method]!=='function')return reject(new Error(method==='getPreparationV4'?'본인 이름 조회용 서버 업데이트(V4)가 필요합니다. 관리자에게 문의해주세요.':deploymentHelp));
+      if(typeof runner[method]!=='function')return reject(new Error(method.endsWith('V6')?'실시간 총계표를 사용하려면 Apps Script V6 새 버전을 배포해주세요.':method==='getPreparationV4'?'본인 이름 조회용 서버 업데이트(V4)가 필요합니다. 관리자에게 문의해주세요.':deploymentHelp));
       timer=setTimeout(()=>reject(new Error('응답이 지연됩니다. 최신 정보를 불러와 저장 여부를 확인해주세요.')),20000);
       try{runner[method](...args);}catch(e){clearTimeout(timer);reject(e);}
     });
@@ -103,6 +103,50 @@
     else {connectionError='이 브라우저에는 자동 저장됩니다. 다른 PC와 Drive 동기화하려면 상단의 Google 연결 자료실 열기로 접속해주세요.';$('prepConnection').textContent=connectionError;$('prepStatus').textContent=connectionError;}
   };
   window.preparationLogout=()=>{window.dispatchEvent(new Event('bipa:logout'));epoch++;credentials=null;selectedName='';identity.value='';clearTimeout(identityTimer);revision=0;dirty=false;settings.reviewers=Array(7).fill(null);settings.presenters=[];formFill();localStatus.textContent='';};
+  const results=$('panel-results'), notice=$('resultsNotice'), grid=$('resultsGrid');
+  let pendingResults=false;
+  async function refreshResults(){
+    if(activeRole!=='admin'||!results.classList.contains('active')||pendingResults||!credentials)return;
+    const session=epoch;
+    pendingResults=true;
+    try{
+      if(!connected())throw new Error('상단의 Google 연결 자료실 열기로 접속해주세요.');
+      const data=await rpc('getResultsV6',credentials.id,credentials.password);
+      if(epoch!==session||activeRole!=='admin')return;
+      const table=document.createElement('table');table.className='roster-table';
+      function row(parent,values,tag){
+        const tr=document.createElement('tr');
+        for(const value of values){
+          const cell=document.createElement(tag);
+          cell.textContent=value??'—';tr.append(cell);
+        }
+        parent.append(tr);
+      }
+      row(table.createTHead(),['기업명',...data.roster,'제외 최고','제외 최저','반영 합계','평균점수'],'th');
+      const body=table.createTBody();
+      const fmt=n=>n==null?null:Number(n.toFixed(8));
+      for(const r of data.rows)row(body,[r.company,...r.values.map(fmt),fmt(r.max),fmt(r.min),fmt(r.sum),r.average?.toFixed(2)],'td');
+      grid.replaceChildren(table);
+      const phase=data.count<3?'3명 이상 제출 시 평균 산출':data.count===data.roster.length?'전원 제출':'잠정 결과';
+      notice.textContent=data.name+' · '+data.date+' ｜ '+data.count+' / '+data.roster.length+'명 제출 · '+phase+' · '+new Date().toLocaleTimeString('ko-KR')+' 갱신';
+    }catch(e){if(epoch===session){grid.replaceChildren();notice.textContent=e.message;}}
+    finally{if(epoch===session)pendingResults=false;}
+  }
+  $('resultsRefresh').onclick=refreshResults;
+  new MutationObserver(refreshResults).observe(results,{attributes:true,attributeFilter:['class']});
+  setInterval(()=>{if(!document.hidden)refreshResults();},5000);
+  window.addEventListener('bipa:logout',()=>{pendingResults=false;grid.replaceChildren();notice.textContent='';});
+  window.scoreSubmission=(name,data)=>{
+    if(activeRole!=='evaluator')return null;
+    if(!connected())return null;
+    const session=epoch,version=revision;
+    const rows=data.map(d=>EVAL_SCORE_IDS.map(k=>Number(d[k])));
+    return ()=>{
+      if(session!==epoch||!identityLocked||name!==window.__evalProfile.name||revision!==version)
+        throw new Error('평가정보와 본인 성명을 확인한 후 다시 제출해주세요.');
+      return rpc('submitScoresV6',credentials.id,credentials.password,name,version,rows);
+    };
+  };
   window.preparationBeforePDF=async()=>{
     if(connected()) { if(loading||saving)throw new Error('기초정보 동기화가 끝난 뒤 다시 시도해주세요.');await refresh();if(!revision)throw new Error('기초정보를 먼저 불러와주세요.');if(credentials?.id!=='8'&&!identityLocked)throw new Error('본인 이름을 입력해 확인해주세요.'); }
   };

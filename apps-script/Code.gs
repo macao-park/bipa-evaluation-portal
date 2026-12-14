@@ -79,3 +79,53 @@ function validateTimetable_(data,start){
  const minutes=Number(start.slice(0,2))*60+Number(start.slice(3));if(minutes+t.orientation+t.count*(t.talk+t.questions)+t.breaks.reduce((n,r)=>n+r.minutes,0)>1440)throw new Error('타임테이블이 자정을 넘습니다.');return t;
 }
 function savePreparationV5(id,password,data,revision){return savePreparationV3(id,password,data,revision);}
+
+// V6. Keep scores separate from preparation snapshots sent to reviewers.
+function scoreKey_(s){
+ const key=JSON.stringify([s.name,s.date,s.companies]);
+ return 'BIPA_SCORES_'+Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,key,Utilities.Charset.UTF_8));
+}
+function scoreRoster_(s){
+ return s.reviewers.filter(r=>r&&r.name).map(r=>r.name.replace(/\s/g,''));
+}
+function submitScoresV6(id,password,name,revision,rows){
+ authorize_(id,password,false);
+ if(String(id)==='8')throw new Error('평가위원만 제출할 수 있습니다.');
+ const limits=[15,10,10,10,10,10,10,10,10,5];
+ if(!Array.isArray(rows)||rows.length!==7)throw new Error('7개 기업의 평가표가 필요합니다.');
+ const totals=rows.map(row=>{
+  if(!Array.isArray(row)||row.length!==10)throw new Error('평가 항목을 확인해주세요.');
+  return limits.reduce((sum,max,i)=>{
+   const n=row[i];
+   if(!Number.isFinite(n)||n<0||n>max)throw new Error('항목별 배점을 확인해주세요.');
+   return sum+n;
+  },0);
+ });
+ const lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  const snapshot=read_(),s=snapshot.settings;
+  if(snapshot.revision!==revision)throw new Error('평가정보가 변경되었습니다. 기업과 점수를 다시 확인해주세요.');
+  const who=text_(name,100,true).replace(/\s/g,'');
+  if(scoreRoster_(s).filter(n=>n===who).length!==1)throw new Error('평가위원 본인 확인이 필요합니다.');
+  const props=PropertiesService.getScriptProperties(),key=scoreKey_(s);
+  const entries=JSON.parse(props.getProperty(key)||'[]').filter(e=>e.name!==who);
+  entries.push({name:who,totals});
+  props.setProperty(key,JSON.stringify(entries));
+  return true;
+ }finally{lock.releaseLock();}
+}
+function getResultsV6(id,password){
+ authorize_(id,password,true);
+ const s=read_().settings, roster=scoreRoster_(s);
+ const entries=JSON.parse(PropertiesService.getScriptProperties().getProperty(scoreKey_(s))||'[]');
+ const scores=roster.map(n=>roster.indexOf(n)===roster.lastIndexOf(n)?entries.find(e=>e.name===n):null);
+ const rows=s.companies.map((company,i)=>{
+  const values=scores.map(e=>e?e.totals[i]:null);
+  const sorted=values.filter(v=>v!==null).sort((a,b)=>a-b);
+  const kept=sorted.slice(1,-1);
+  const sum=kept.reduce((a,b)=>a+b,0);
+  return {company,values,min:kept.length?sorted[0]:null,max:kept.length?sorted[sorted.length-1]:null,
+   sum:kept.length?sum:null,average:kept.length?sum/kept.length:null};
+ });
+ return {name:s.name,date:s.date,roster,count:scores.filter(Boolean).length,rows};
+}
