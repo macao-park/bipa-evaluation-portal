@@ -134,7 +134,25 @@
         const label=r.display===null?null:(tied?'공동 ':'')+rank+'위';
         row(body,[label,r.company,...r.values.map(fmt),fmt(r.max),fmt(r.min),fmt(r.sum),r.display],'td');
       });
-      grid.replaceChildren(table);
+      const title=document.createElement('h4');
+      title.textContent='평가위원별 점수 제출 현황';
+      const receipts=document.createElement('table');
+      receipts.className='roster-table';
+      row(receipts.createTHead(),['평가위원','상태','마지막 제출 완료 시각 (한국 시간)'],'th');
+      const receiptBody=receipts.createTBody();
+      const clock=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+      data.roster.forEach((name,i)=>{
+        const entry=data.submissions?.[i];
+        const submitted=data.submissions?Boolean(entry):data.rows.some(r=>r.values[i]!=null);
+        const time=entry?.submittedAt?clock.format(new Date(entry.submittedAt)):submitted?'시각 기록 없음':'—';
+        row(receiptBody,[name,submitted?'제출 완료':'미제출',time],'td');
+      });
+      grid.replaceChildren(table,title,receipts);
+      if(!data.submissions){
+        const help=document.createElement('p');
+        help.textContent='제출 시각을 기록하려면 Apps Script V7을 배포해주세요.';
+        grid.append(help);
+      }
       const phase=data.count<3?'3명 이상 제출 시 평균·순위 산출':data.count===data.roster.length?'전원 제출':'잠정 순위';
       notice.textContent=data.name+' · '+data.date+' ｜ '+data.count+' / '+data.roster.length+'명 제출 · '+phase+' · '+new Date().toLocaleTimeString('ko-KR')+' 갱신';
     }catch(e){if(epoch===session){grid.replaceChildren();notice.textContent=e.message;}}

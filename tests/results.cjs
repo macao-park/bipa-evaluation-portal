@@ -18,6 +18,8 @@ assert.throws(()=>submit(0,1,1));
 assert.throws(()=>submit(9,1));
 submit(0,0);submit(1,0);
 assert.equal(view().rows[0].average,null);
+assert(Number.isFinite(Date.parse(view().submissions[0].submittedAt)));
+assert.equal(view().submissions[2],null);
 submit(2,10);submit(3,10);submit(4,5);
 assert.equal(view().rows[0].average,5);
 assert.equal(view().rows[6].average,11);

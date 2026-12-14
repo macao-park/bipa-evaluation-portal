@@ -57,10 +57,14 @@ vm.createContext(backend);vm.runInContext(fs.readFileSync(require('path').join(_
  const originalResults=backend.getResultsV6;
  let means=[null,null,null];
  backend.getResultsV6=()=>({name:'테스트',date:'2026-12-20',roster:['가','나','다'],count:means[0]===null?2:3,
-   rows:means.map((average,i)=>({company:'기업'+i,average,values:[]}))});
+   submissions:[{submittedAt:'2026-12-14T16:23:45.000Z'},{submittedAt:null},means[0]===null?null:{submittedAt:null}],rows:means.map((average,i)=>({company:'기업'+i,average,values:[]}))});
  $('resultsNavBtn').click();await tick();
- const ranks=()=>[...d.querySelectorAll('#resultsGrid tbody tr')].map(r=>[r.cells[0].textContent,r.cells[1].textContent]);
+ const ranks=()=>[...d.querySelectorAll('#resultsGrid table:first-child tbody tr')].map(r=>[r.cells[0].textContent,r.cells[1].textContent]);
  assert.equal(ranks()[0][0],'—');
+ const receipts=d.querySelector('#resultsGrid table:last-child tbody');
+ assert.match(receipts.rows[0].textContent,/2026.*12.*15.*01:23:45/);
+ assert.match(receipts.rows[1].textContent,/시각 기록 없음/);
+ assert.match(receipts.rows[2].textContent,/미제출/);
  means=[0,92.001,92.002];$('resultsRefresh').click();await tick();
  assert.deepEqual(ranks(),[['공동 1위','기업1'],['공동 1위','기업2'],['3위','기업0']]);
  means=[99,91,92];$('resultsRefresh').click();await tick();

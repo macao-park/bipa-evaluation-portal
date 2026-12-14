@@ -109,7 +109,7 @@ function submitScoresV6(id,password,name,revision,rows){
   if(scoreRoster_(s).filter(n=>n===who).length!==1)throw new Error('평가위원 본인 확인이 필요합니다.');
   const props=PropertiesService.getScriptProperties(),key=scoreKey_(s);
   const entries=JSON.parse(props.getProperty(key)||'[]').filter(e=>e.name!==who);
-  entries.push({name:who,totals});
+  entries.push({name:who,totals,submittedAt:new Date().toISOString()});
   props.setProperty(key,JSON.stringify(entries));
   return true;
  }finally{lock.releaseLock();}
@@ -127,5 +127,5 @@ function getResultsV6(id,password){
   return {company,values,min:kept.length?sorted[0]:null,max:kept.length?sorted[sorted.length-1]:null,
    sum:kept.length?sum:null,average:kept.length?sum/kept.length:null};
  });
- return {name:s.name,date:s.date,roster,count:scores.filter(Boolean).length,rows};
+ return {name:s.name,date:s.date,roster,submissions:scores.map(e=>e?{submittedAt:e.submittedAt||null}:null),count:scores.filter(Boolean).length,rows};
 }
